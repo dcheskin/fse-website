@@ -1,0 +1,20 @@
+---
+// Closing band on every page: one headline, one white button, one phone button.
+import { site } from '../config/site';
+import { url } from '../lib/url';
+interface Props { title: string; text: string }
+const { title, text } = Astro.props;
+---
+<section class="pad-x pb-[clamp(2.5rem,5vw,4.5rem)]">
+  <div class="wrap flex flex-wrap items-center justify-between gap-x-12 gap-y-7 rounded-[14px] bg-panel p-[clamp(1.75rem,4.4vw,4rem)]" data-reveal>
+    <div class="flex flex-[1_1_26rem] flex-col gap-3.5">
+      <p class="eyebrow">Get started</p>
+      <h2 class="h-section">{title}</h2>
+      <p class="lead max-w-[39rem]">{text}</p>
+    </div>
+    <div class="flex flex-wrap gap-3">
+      <a href={url('/contact-us')} class="btn btn-primary">Get a quote</a>
+      <a href={site.phoneHref} class="btn btn-ghost">Call {site.phone}</a>
+    </div>
+  </div>
+</section>

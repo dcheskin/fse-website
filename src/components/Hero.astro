@@ -1,0 +1,17 @@
+---
+// Full-width photo at the top of a page, with the headline bottom left. The header floats over it.
+import { Image } from 'astro:assets';
+import type { Photo } from '../data/photos';
+interface Props { photo: Photo; eyebrow: string; title: string | string[]; sub?: string; tall?: boolean }
+const { photo, eyebrow, title, sub, tall = false } = Astro.props;
+---
+<section class:list={['hero pad-x relative flex flex-col justify-end pt-40 pb-12', tall ? 'min-h-[min(58rem,100svh)]' : 'min-h-[min(44rem,92svh)]']}>
+  <Image src={photo.src} alt={photo.alt} widths={[640, 1080, 1600]} sizes="100vw" loading="eager" fetchpriority="high" class="absolute inset-0 h-full w-full object-cover" />
+  <div class="hero-shade absolute inset-0"></div>
+  <div class="wrap relative flex flex-col gap-5">
+    <p class="eyebrow">{eyebrow}</p>
+    <h1 class="h-display max-w-[62rem]">{Array.isArray(title) ? title.map((line) => <span class="block">{line} </span>) : title}</h1>
+    {sub && <p class="max-w-2xl text-[clamp(1.125rem,1.6vw,1.4375rem)]">{sub}</p>}
+    <slot />
+  </div>
+</section>

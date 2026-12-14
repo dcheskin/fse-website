@@ -1,49 +1,56 @@
 ---
+import Logo from './Logo.astro';
+import { nav } from '../config/nav';
 import { site } from '../config/site';
+import { url } from '../lib/url';
 const year = new Date().getFullYear();
+// Legal pages have not moved yet: they open on the live site.
 const policies = [
-  ['Privacy Policy', 'privacy-policy'],
-  ['Cookie Policy', 'cookie-policy'],
-  ['Terms of Service', 'terms-of-service'],
-  ['Refund Policy', 'refund-policy'],
-  ['Purchase Order Terms', 'purchase-order-terms'],
+  ['Privacy policy', 'privacy-policy'],
+  ['Cookie policy', 'cookie-policy'],
+  ['Terms of service', 'terms-of-service'],
+  ['Refund policy', 'refund-policy'],
+  ['Purchase order terms', 'purchase-order-terms'],
 ];
+const [line1, line2] = site.tagline.split(' · ');
 ---
-<footer class="overflow-hidden border-t border-line bg-panel">
-  <p class="footer-word display display-outline pointer-events-none px-3 pt-10 whitespace-nowrap select-none" data-drift="-12" aria-hidden="true">{site.name} · {site.address.city}</p>
-  <div class="container-x grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
-    <div>
-      <p class="font-display text-lg font-bold">{site.name}</p>
-      <p class="mt-3 text-sm text-mute">Exotic and supercar service, collision repair, motorsport support and performance parts in Irvine, California.</p>
-      <a href={site.instagram} class="mt-4 inline-block text-sm text-white/85 underline-offset-4 hover:underline">Instagram</a>
+<footer class="pad-x border-t border-line pt-14 pb-9">
+  <div class="wrap">
+    <div class="grid gap-x-14 gap-y-10 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
+      <div class="flex flex-col gap-4">
+        <Logo class="h-auto w-44" />
+        <p class="max-w-[21rem] text-mute">{line1}. {line2}.</p>
+      </div>
+      <div>
+        <p class="label mb-3.5">Visit</p>
+        <address class="flex flex-col gap-2 not-italic">
+          <span>{site.address.street}</span>
+          <span>{site.address.city}, {site.address.region} {site.address.postalCode}</span>
+          {site.hours.map((h) => <span>{h.days} · {h.time}</span>)}
+        </address>
+      </div>
+      <div>
+        <p class="label mb-3.5">Contact</p>
+        <ul class="flex flex-col gap-1">
+          <li><a href={site.phoneHref} class="inline-block py-1 hover:underline">{site.phone}</a></li>
+          <li><a href={`mailto:${site.emailService}`} class="inline-block py-1 hover:underline">{site.emailService}</a></li>
+          <li><a href={`mailto:${site.emailSales}`} class="inline-block py-1 hover:underline">{site.emailSales}</a></li>
+          <li><a href={site.instagram} class="inline-block py-1 hover:underline">Instagram</a></li>
+        </ul>
+      </div>
+      <nav id="footer-nav" aria-label="Footer">
+        <p class="label mb-3.5">Explore</p>
+        <ul class="flex flex-col gap-1">
+          {nav.map((item) => <li><a href={url(item.href)} class="inline-block py-1 hover:underline">{item.label}</a></li>)}
+          <li><a href={url('/contact-us')} class="inline-block py-1 hover:underline">Contact</a></li>
+        </ul>
+      </nav>
     </div>
-    <div>
-      <p class="eyebrow">Hours</p>
-      <ul class="mt-3 space-y-1 text-sm text-white/85">
-        {site.hours.map((h) => <li>{h.days}: {h.time}</li>)}
+    <div class="mt-12 flex flex-wrap justify-between gap-x-8 gap-y-3 border-t border-line pt-5 text-sm text-mute">
+      <p>© {year} {site.legalName} · CA BAR {site.barLicense}</p>
+      <ul class="flex flex-wrap gap-x-5 gap-y-1">
+        {policies.map(([label, slug]) => <li><a href={`${site.liveUrl}/${slug}`} class="inline-block py-1 hover:text-paper">{label}</a></li>)}
       </ul>
     </div>
-    <div>
-      <p class="eyebrow">Contact</p>
-      <address class="mt-3 space-y-1 text-sm not-italic text-white/85">
-        <p>{site.address.street}, {site.address.city}, {site.address.region} {site.address.postalCode}</p>
-        <p><a href={site.phoneHref} class="hover:underline">{site.phone}</a></p>
-        <p>Service: <a href={`mailto:${site.emailService}`} class="hover:underline">{site.emailService}</a></p>
-        <p>Parts &amp; Sales: <a href={`mailto:${site.emailSales}`} class="hover:underline">{site.emailSales}</a></p>
-      </address>
-    </div>
-    <div>
-      <p class="eyebrow">Policies</p>
-      <ul class="mt-3 space-y-1 text-sm text-white/85">
-        {policies.map(([label, slug]) => (
-          <li><a href={`${site.liveUrl}/${slug}`} class="hover:underline">{label}</a></li>
-        ))}
-      </ul>
-    </div>
-  </div>
-  <div class="border-t border-line">
-    <p class="container-x py-5 text-xs text-mute">
-      © {year} {site.legalName}. All rights reserved. | BAR Automotive Repair Dealer Reg. No. {site.barLicense} | <a href={site.phoneHref} class="hover:underline">{site.phone}</a>
-    </p>
   </div>
 </footer>

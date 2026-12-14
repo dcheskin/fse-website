@@ -1,351 +1,117 @@
 ---
-// Homepage — "Exploded view" concept (see specs/01-motion-concept.md).
-// A real-time 3D wheel-and-brake assembly comes apart as you scroll; each part introduces
-// a piece of the business. All words are carried over from the live fse-la.com pages.
-// With JavaScript off (or "reduce motion" on) this is a normal, fully readable static page.
+// Home page. Opens with the rotor intro (once per visit), then the workshop photo and the tagline.
 import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import SectionHead from '../components/SectionHead.astro';
+import Tile from '../components/Tile.astro';
+import Cta from '../components/Cta.astro';
+import Arrow from '../components/Arrow.astro';
 import { site } from '../config/site';
 import { url } from '../lib/url';
-import brakeFurnace from '../assets/img/brake-furnace.jpg';
-import brakeCnc from '../assets/img/brake-cnc.jpg';
-import brakeCmm from '../assets/img/brake-cmm.jpg';
-import wheel1 from '../assets/img/wheel-1.jpg';
-import wheel2 from '../assets/img/wheel-2.jpg';
-import wheel3 from '../assets/img/wheel-3.jpg';
-import garage from '../assets/img/garage.jpg';
-import bayMechanical from '../assets/img/bay-mechanical.jpg';
-import bayCollision from '../assets/img/bay-collision.jpg';
-import bayDetailing from '../assets/img/bay-detailing.jpg';
-import bayMotorsport from '../assets/img/bay-motorsport.jpg';
+import { photos } from '../data/photos';
+import { servicePages } from '../data/services';
+import { specialistPages } from '../data/specialists';
+import { posts } from '../data/journal';
+import { storeLinks } from '../data/store';
 
-const live = site.liveUrl;
-const taglineB = site.tagline.split(' · ')[1];
-const [warrantyMonths, warrantyMiles] = (site.warranty.match(/[\d,]+/g) ?? []).map((n) => Number(n.replace(/,/g, '')));
-const makes = ['McLaren', 'Porsche', 'Ferrari', 'Lamborghini'];
-const brand = site.name.split(' ')[0];
-const weekdays = site.hours[0];
-
-const rail = ['Overview', 'Tire', 'Forged wheel', 'Brakes', 'Assembled'];
-
-const brakes = [
-  { src: brakeFurnace, step: 'Furnace', alt: 'Carbon-ceramic brake disc furnace at the FSE factory' },
-  { src: brakeCnc, step: 'CNC machining', alt: 'CNC machining a carbon-ceramic brake rotor' },
-  { src: brakeCmm, step: 'CMM measuring', alt: 'Finished carbon-ceramic rotor being measured on a Zeiss CMM' },
+const [line1, line2] = site.tagline.split(' · ');
+const heroFacts = [
+  ['BAR licensed', site.barLicense],
+  ['Warranty', site.warranty],
+  ['Pay over time', 'Affirm financing available'],
+  ['Specialists in', 'McLaren · Porsche · Ferrari'],
 ];
-
-const bays = [
-  {
-    title: 'Tune-up & mechanical services', eyebrow: 'Keep your vehicle running at its best', href: `${live}/tune-up-mechanical-services`,
-    text: 'Routine maintenance is the key to extending the life of your vehicle and preventing costly repairs.',
-    items: ['Routine Maintenance', 'Tire Services', 'Brake & Mechanical Repair', 'Engine Diagnostics & Electrical Repair', 'Preventive Maintenance'],
-    src: bayMechanical, alt: 'McLaren P1 GTR and McLaren P1 in the FSE LA service shop in Irvine',
-  },
-  {
-    title: 'Collision repair services', eyebrow: 'FSE LA Collision Center', href: `${live}/automotivecollisionrepair`,
-    text: 'Our goal is to restore your vehicle to factory specifications with safety, precision, and long-lasting quality.',
-    items: ['Auto Body Repair', 'Frame & Structural Repair', 'OEM Parts Replacement', 'Premium Paint & Refinishing', 'Insurance Claims Assistance'],
-    src: bayCollision, alt: 'Technician performing collision repair on a vehicle at FSE LA, Irvine',
-  },
-  {
-    title: 'Detailing & vehicle protection', eyebrow: 'Protect, enhance, and preserve your vehicle', href: `${live}/detailing-vehicle-protection`,
-    text: 'Professional detailing and vehicle protection services designed to keep your vehicle looking its best while protecting its value for years to come.',
-    items: ['Paint Correction', 'Ceramic Coating', 'Paint Protection Film (PPF)', 'Vinyl Wrap', 'Interior & Exterior Detailing'],
-    src: bayDetailing, alt: 'Steam cleaning the rear of a McLaren at the FSE LA detailing bay',
-  },
-  {
-    title: 'Motorsport services', eyebrow: 'Performance without compromise', href: `${live}/motorsport`,
-    text: 'From race car preparation and performance upgrades to trackside support and vehicle transportation, our experienced team is committed to helping drivers get the most out of every lap.',
-    items: ['Race Preparation', 'Trackside Support', 'Driver Development', 'Transportation', 'Maintenance', 'Fabrication'],
-    src: bayMotorsport, alt: 'FSE crew pushing a formula car through the paddock',
-  },
-];
-
-const wheels = [
-  { src: wheel1, alt: 'FSE forged wheel', speed: 0.3, cls: 'lg:mt-24' },
-  { src: wheel2, alt: 'FSE forged wheel detail', speed: -0.15, cls: '' },
-  { src: wheel3, alt: 'FSE forged wheel mounted on a car', speed: 0.5, cls: 'col-span-2 lg:col-span-1 lg:mt-40' },
-];
-
-const news = [
-  { title: 'Porsche & Mercedes Cars & Coffee: Morning Car Club X FSE LA', slug: 'porsche-mercedes-cars-coffee-morning-car-club-x-fse-la', text: 'Start your weekend with a shot of espresso and a symphony of engine notes. Thank you to everyone who joined us last Saturday.' },
-  { title: 'Product Development at Full Pace for the 2024+ Ford Ranger Raptor', slug: 'product-development-at-full-pace-for-the-2024-ford-ranger-raptor', text: 'When our shop manager took delivery of his brand new 2024 Ford Ranger Raptor, we were immediately captivated by its stunning design.' },
-  { title: 'From Classroom to Racetrack: FSE Sponsors Pacific Academy’s Solar Car Endeavor', slug: 'from-classroom-to-racetrack-fse-sponsors-pacific-academy-s-solar-car-endeavor', text: 'At FSE, we are driven by our passion for technological innovation and our commitment to nurturing the next generation of engineers.' },
-];
-
-const certifications = ['Glasurit Certified', 'PPG', 'I-CAR Gold Class', 'RepairPal Certified'];
-const partners = ['Pakelo', 'Techart', 'iPE Exhaust', 'Darwin Pro', 'N-Zero Forged'];
-const pad = (n: number) => String(n).padStart(2, '0');
 ---
-<BaseLayout title="Exotic Car Service & Repair in Irvine, CA | FSE LA" intro>
-  <!-- ═════════ STAGE: hero + exploded view (one pinned 3D scene, five chapters) ═════════ -->
-  <section class="stage" data-stage data-brand={brand}>
-    <div class="stage-pin">
-      <div class="stage-bg" aria-hidden="true"><div class="stage-grid"></div></div>
-
-      <div class="hero-type" aria-hidden="true">
-        <p class="display">
-          <span class="line"><span class="line-i">Passion</span></span>
-          <span class="line"><span class="line-i display-outline">in every</span></span>
-          <span class="line"><span class="line-i">detail<span class="text-brand">.</span></span></span>
-        </p>
-      </div>
-
-      <canvas class="stage-canvas" data-cursor="Drag" aria-hidden="true"></canvas>
-
-      <div class="stage-overlay" aria-hidden="true">
-        <svg class="leader"><path d=""></path></svg>
-        <div class="hotspot"></div>
-      </div>
-
-      <!-- 0 · Hero -->
-      <article class="scene" data-scene="0">
-        <div class="scene-body">
-          <p class="eyebrow hero-eyebrow">{site.tagline}</p>
-          <h1 class="text-[1.4rem] leading-[1.08] font-extrabold font-stretch-[112%] uppercase sm:text-4xl lg:text-[2.15rem]" data-s>Exotic car service, parts and motorsport. Irvine, CA.</h1>
-          <p class="mono mt-4 text-[0.68rem] leading-relaxed text-white/70" data-s>{makes.slice(0, 3).join(' · ')} &nbsp;|&nbsp; CA BAR {site.barLicense} &nbsp;|&nbsp; <a href={site.phoneHref} class="underline-offset-4 hover:text-white hover:underline">{site.phone}</a></p>
-          <div class="mt-6 flex flex-wrap gap-3" data-s>
-            <a href={url('/contact-us')} class="btn btn-primary max-sm:px-5 max-sm:text-xs" data-magnetic>Get a quote</a>
-            <a href={site.phoneHref} class="btn btn-ghost max-sm:px-5 max-sm:text-xs" data-magnetic>Call {site.phone}</a>
-          </div>
-        </div>
-      </article>
-
-      <!-- 1 · Tire -->
-      <article class="scene" data-scene="1">
-        <div class="scene-body">
-          <p class="eyebrow" data-s>01 — The tire<span class="scene-anchor ml-3 inline-block h-px w-px align-middle"></span></p>
-          <h2 class="display mt-4 text-4xl sm:text-6xl" data-s>Tire services</h2>
-          <p class="mt-5 text-lg text-white/90 sm:text-xl" data-s>Your tires are your vehicle's only contact with the road.</p>
-          <p class="mt-3 text-sm text-mute sm:text-base" data-s>Professional tire services for safety, comfort, and performance.</p>
-          <ul class="mt-5 flex flex-wrap gap-2" data-s>
-            {['New Tire Installation', 'Wheel Balancing', 'Tire Rotation', 'Flat Tire Repair'].map((c) => <li class="chip">{c}</li>)}
-          </ul>
-          <a href={`${live}/tire-services`} class="btn btn-ghost mt-7" data-s data-magnetic>Tire services</a>
-        </div>
-      </article>
-
-      <!-- 2 · Forged wheel -->
-      <article class="scene" data-scene="2">
-        <div class="scene-body">
-          <p class="eyebrow" data-s>02 — Factory direct<span class="scene-anchor ml-3 inline-block h-px w-px align-middle"></span></p>
-          <h2 class="display mt-4 text-4xl sm:text-6xl" data-s>Forged wheel shop</h2>
-          <p class="mt-5 text-lg text-white/90 sm:text-xl" data-s>Unrivaled quality. Unmatched value.</p>
-          <a href={`${live}/category/wheels`} class="btn btn-ghost mt-7" data-s data-magnetic>Shop wheels</a>
-        </div>
-      </article>
-
-      <!-- 3 · Carbon-ceramic brakes -->
-      <article class="scene" data-scene="3">
-        <div class="scene-body">
-          <p class="eyebrow" data-s>03 — In-house manufacturing<span class="scene-anchor ml-3 inline-block h-px w-px align-middle"></span></p>
-          <h2 class="display mt-4 text-4xl sm:text-6xl" data-s>Carbon-ceramic brakes</h2>
-          <p class="mt-5 text-lg text-white/90 sm:text-xl" data-s>We make our own rotors, from carbon fiber to finished disc.</p>
-          <a href={`${live}/category/braking-system`} class="btn btn-ghost mt-7" data-s data-magnetic>Shop brakes</a>
-        </div>
-      </article>
-
-      <!-- 4 · Back together -->
-      <article class="scene" data-scene="4">
-        <div class="scene-body">
-          <p class="eyebrow" data-s>04 — Back together</p>
-          <h2 class="display mt-4 text-[1.5rem] sm:text-4xl lg:text-[2.5rem]" data-s>{taglineB}</h2>
-          <dl class="mt-7 grid grid-cols-2 gap-x-6 gap-y-5" data-s>
-            <div class="stat">
-              <dt class="eyebrow">Warranty</dt>
-              <dd class="stat-v mt-2"><span data-count={warrantyMonths}>{warrantyMonths}</span> <span class="text-base font-semibold text-mute">months</span></dd>
-            </div>
-            <div class="stat">
-              <dt class="eyebrow">Or</dt>
-              <dd class="stat-v mt-2"><span data-count={warrantyMiles}>{warrantyMiles?.toLocaleString('en-US')}</span> <span class="text-base font-semibold text-mute">miles</span></dd>
-            </div>
-            <div class="stat">
-              <dt class="eyebrow">BAR licensed</dt>
-              <dd class="stat-v mt-2" data-scramble>{site.barLicense}</dd>
-            </div>
-            <div class="stat">
-              <dt class="eyebrow">Pay over time</dt>
-              <dd class="mt-2 text-sm text-white/85 sm:text-base">Affirm financing available</dd>
-            </div>
-          </dl>
-          <div class="mt-7 flex flex-wrap gap-3" data-s>
-            <a href={url('/contact-us')} class="btn btn-primary" data-magnetic>Get a quote</a>
-          </div>
-        </div>
-      </article>
-
-      <ul class="stage-hud hud-rail" aria-hidden="true">
-        {rail.map((r, i) => <li class={i === 0 ? 'on' : ''}><span>{r}</span></li>)}
-      </ul>
-      <div class="stage-hud hud-bottom" aria-hidden="true">
-        <span class="scroll-cue"><i></i>Scroll</span>
-        <span class="hidden sm:inline">Drag to turn</span>
-        <span>
-          Fig. <b class="hud-num" data-out="scene">01</b> / 05
-          <span class="hidden md:inline">&nbsp;·&nbsp; Yaw <b class="hud-num" data-out="yaw">000</b>° &nbsp;·&nbsp; Split <b class="hud-num" data-out="split">000</b>% &nbsp;·&nbsp; RPM <b class="hud-num" data-out="rpm">000</b></span>
-        </span>
-      </div>
+<BaseLayout title="FSE LA | Exotic Car Service & Repair in Irvine, CA" intro>
+  <Hero photo={photos.garage} eyebrow="Irvine, California" title={[`${line1}.`, `${line2}.`]} sub="Exotic car service, parts and motorsport." tall>
+    <div class="mt-1.5 flex flex-wrap gap-3">
+      <a href={url('/contact-us')} class="btn btn-primary">Get a quote</a>
+      <a href={site.phoneHref} class="btn btn-ghost">Call {site.phone}</a>
     </div>
-  </section>
-
-  <!-- ═════════ MAKES ═════════ -->
-  <section class="marquee border-y border-line py-5 sm:py-7" data-marquee="70" data-reactive aria-label="Specialists in">
-    <div class="marquee-track display text-5xl sm:text-7xl lg:text-8xl">
-      {makes.map((m, i) => (
-        <span class="flex items-center"><span class:list={['px-5 sm:px-8', i % 2 && 'display-outline']}>{m}</span><span class="text-2xl text-brand sm:text-4xl">✦</span></span>
+    <dl class="mt-9 grid grid-cols-2 gap-x-10 gap-y-4 border-t border-white/20 pt-5 lg:grid-cols-4">
+      {heroFacts.map(([label, value]) => (
+        <div class="flex flex-col gap-0.5">
+          <dt class="label">{label}</dt>
+          <dd>{value}</dd>
+        </div>
       ))}
+    </dl>
+  </Hero>
+
+  <section class="section">
+    <div class="wrap">
+      <SectionHead eyebrow="Irvine, CA" title="Exotic car service & repair" link="All services" href={servicePages[0].slug} />
+      <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {servicePages.map((s) => <Tile photo={s.photo} title={s.tileTitle} pill={s.tilePill} href={s.slug} />)}
+        <Tile photo={photos.motorsport} title="Motorsport" pill="Track" href="/motorsport" />
+      </div>
     </div>
   </section>
 
-  <!-- ═════════ CARBON-CERAMIC BRAKES: furnace → CNC → CMM ═════════ -->
-  <section class="process container-x py-24 lg:py-40">
-    <div class="grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-24">
-      <div class="lg:sticky lg:top-28 lg:self-start">
-        <p class="eyebrow" data-reveal>In-house manufacturing</p>
-        <h2 class="display mt-4 text-4xl sm:text-6xl" data-split>Carbon-ceramic brakes</h2>
-        <p class="mt-6 max-w-md text-lg text-white/80" data-reveal>We make our own rotors, from carbon fiber to finished disc.</p>
-        <div class="mt-10" data-reveal>
-          <div class="step-bar"><i></i></div>
-          <ol class="step-list">
-            {brakes.map((b, i) => (
-              <li class={i === 0 ? 'on' : ''}><span class="mono">{pad(i + 1)}</span><span class="text-lg font-semibold uppercase">{b.step}</span></li>
-            ))}
-          </ol>
-        </div>
-        <a href={`${live}/category/braking-system`} class="btn btn-ghost mt-8" data-reveal data-magnetic>Shop brakes</a>
-      </div>
-      <div class="process-figs space-y-6 lg:space-y-10">
-        {brakes.map((b, i) => (
-          <figure class="fig aspect-[4/5]" data-clip>
-            <span class="fig-tick tl"></span><span class="fig-tick tr"></span><span class="fig-tick bl"></span><span class="fig-tick br"></span>
-            <Image src={b.src} alt={b.alt} widths={[480, 800, 1200]} sizes="(min-width: 1024px) 45vw, 100vw" data-parallax="0.18" />
-            <figcaption><span class="text-brand">Fig. {pad(i + 1)}</span> — {b.alt}</figcaption>
-          </figure>
+  <section class="section pt-0">
+    <div class="wrap">
+      <p class="eyebrow mb-7">Specialists in</p>
+      <ul class="border-b border-line">
+        {specialistPages.map((s) => (
+          <li data-reveal>
+            <a href={url(s.slug)} class="row-link flex-wrap items-baseline gap-x-10 gap-y-2 py-6">
+              <span class="text-[clamp(2.5rem,5.4vw,5rem)] leading-none font-light tracking-[-0.02em]">{s.name}</span>
+              <span class="flex items-center gap-4 text-lg text-mute">{s.teaser} <Arrow /></span>
+            </a>
+          </li>
         ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section bg-black">
+    <div class="wrap">
+      <div class="grid items-center gap-x-16 gap-y-8 lg:grid-cols-2">
+        <Image src={photos.rotorGlow.src} alt={photos.rotorGlow.alt} widths={[480, 800, 1080]} sizes="(min-width: 1024px) 45vw, 100vw" class="mx-auto aspect-square w-full max-w-[40rem] object-cover" data-reveal />
+        <div class="flex flex-col items-start gap-5" data-reveal>
+          <p class="eyebrow">In-house manufacturing</p>
+          <h2 class="h-section">Carbon-ceramic brakes</h2>
+          <p class="lead max-w-[30rem]">We make our own rotors, from carbon fiber to finished disc.</p>
+          <a href={storeLinks.brakes} class="btn btn-primary">Shop brakes</a>
+        </div>
+      </div>
+      <div class="mt-[clamp(2.5rem,5vw,4.5rem)] grid gap-5 md:grid-cols-3">
+        <Tile photo={photos.brakeFurnace} title="Furnace" pill="01" ratio="4 / 3" sizes="(min-width: 768px) 33vw, 100vw" />
+        <Tile photo={photos.brakeCnc} title="CNC machining" pill="02" ratio="4 / 3" sizes="(min-width: 768px) 33vw, 100vw" />
+        <Tile photo={photos.brakeCmm} title="Measurement" pill="03" ratio="4 / 3" sizes="(min-width: 768px) 33vw, 100vw" />
       </div>
     </div>
   </section>
 
-  <!-- ═════════ SERVICE BAYS (scrolls sideways on desktop, swipes on phones) ═════════ -->
-  <section class="bays border-y border-line bg-panel/40">
-    <div class="bays-pin py-20 lg:py-0">
-      <div class="container-x mb-8 flex items-end justify-between gap-6 lg:mb-10">
-        <div>
-          <p class="eyebrow" data-reveal>{site.name} · {site.address.city}, {site.address.region}</p>
-          <h2 class="display mt-3 text-4xl sm:text-6xl" data-split>Our services</h2>
-        </div>
-        <p class="mono hidden text-xs text-mute lg:block" aria-hidden="true"><b class="text-white" data-out="bay">01</b> / {pad(bays.length)}</p>
-        <p class="mono text-[0.65rem] text-mute lg:hidden" aria-hidden="true">Swipe →</p>
+  <section class="section">
+    <div class="wrap">
+      <SectionHead eyebrow="Factory direct" title="Forged wheel shop" link="Shop now" href={storeLinks.wheels} />
+      <p class="lead -mt-4 mb-9" data-reveal>Unrivaled quality. Unmatched value.</p>
+      <div class="grid gap-5 md:grid-cols-3">
+        <Tile photo={photos.wheelShop} title="Machined in our shop" href={storeLinks.wheels} ratio="1 / 1" sizes="(min-width: 768px) 33vw, 100vw" />
+        <Tile photo={photos.wheelRoad} title="Road" href={storeLinks.wheels} ratio="1 / 1" sizes="(min-width: 768px) 33vw, 100vw" />
+        <Tile photo={photos.wheelOffroad} title="Off-road" href={storeLinks.wheels} ratio="1 / 1" sizes="(min-width: 768px) 33vw, 100vw" />
       </div>
-      <div class="bays-track">
-        {bays.map((b, i) => (
-          <a href={b.href} class="bay group" data-cursor="Open">
-            <div class="bay-media">
-              <Image src={b.src} alt={b.alt} widths={[640, 960, 1600]} sizes="(min-width: 1024px) 45vw, 86vw" />
-            </div>
-            <div class="relative flex flex-col p-6 lg:p-10">
-              <span class="bay-num display display-outline" aria-hidden="true">{pad(i + 1)}</span>
-              <p class="eyebrow relative z-10 max-w-[70%]">{b.eyebrow}</p>
-              <h3 class="display relative z-10 mt-4 text-2xl lg:text-[2.1rem]">{b.title}</h3>
-              <p class="mt-4 text-sm text-white/80 lg:text-base">{b.text}</p>
-              <ul class="mono mt-5 space-y-2 text-[0.68rem] text-mute">
-                {b.items.map((it) => <li class="flex gap-2"><span class="text-brand">/</span>{it}</li>)}
-              </ul>
-              <span class="mono mt-auto pt-7 text-xs text-white transition-colors group-hover:text-brand">Learn more →</span>
-            </div>
+    </div>
+  </section>
+
+  <section class="section pt-0">
+    <div class="wrap">
+      <SectionHead eyebrow="From the shop" title="Shop news" link="Journal" href="/blog" />
+      <div class="grid gap-x-6 gap-y-9 md:grid-cols-3">
+        {posts.slice(0, 3).map((post) => (
+          <a href={post.href} class="flex flex-col gap-4" data-reveal>
+            <span class="media aspect-[16/10]">
+              <Image src={post.photo.src} alt={post.photo.alt} widths={[480, 800]} sizes="(min-width: 768px) 33vw, 100vw" class="tile-img" />
+              <span class="pill absolute bottom-3.5 left-3.5">{post.meta}</span>
+            </span>
+            <span class="text-[1.375rem] leading-snug">{post.title}</span>
           </a>
         ))}
       </div>
-      <div class="container-x mt-8 hidden lg:block" aria-hidden="true"><div class="step-bar bays-bar"><i></i></div></div>
     </div>
   </section>
 
-  <!-- ═════════ FORGED WHEELS ═════════ -->
-  <section class="relative overflow-hidden py-24 lg:py-40">
-    <p class="display display-outline pointer-events-none absolute top-16 left-0 text-[24vw] leading-none whitespace-nowrap opacity-70" data-drift="-40" aria-hidden="true">Forged wheels · Forged wheels</p>
-    <div class="container-x relative">
-      <div class="flex flex-wrap items-end justify-between gap-6">
-        <div>
-          <p class="eyebrow" data-reveal>Factory direct</p>
-          <h2 class="display mt-4 text-4xl sm:text-6xl" data-split>Forged wheel shop</h2>
-          <p class="mt-5 text-lg text-white/80" data-reveal>Unrivaled quality. Unmatched value.</p>
-        </div>
-        <a href={`${live}/category/wheels`} class="btn btn-ghost" data-reveal data-magnetic>Shop wheels</a>
-      </div>
-      <div class="mt-12 grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-8">
-        {wheels.map((w) => (
-          <div class={w.cls}>
-            <div data-parallax={w.speed}>
-              <div class="tilt relative overflow-hidden rounded-2xl" data-tilt data-clip>
-                <Image src={w.src} alt={w.alt} widths={[400, 640, 960]} sizes="(min-width: 1024px) 30vw, 50vw" class="aspect-[4/5] w-full object-cover" />
-                <div class="tilt-shine"></div>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- ═════════ GARAGE: the pointer is a work light ═════════ -->
-  <section class="garage">
-    <div class="garage-dark"><Image src={garage} alt="Inside the FSE LA garage in Irvine" widths={[640, 1280, 2400]} sizes="100vw" /></div>
-    <div class="garage-lit" aria-hidden="true"><Image src={garage} alt="" widths={[640, 1280, 2400]} sizes="100vw" /></div>
-    <div class="container-x py-32 text-center lg:py-52">
-      <p class="eyebrow" data-reveal>{site.address.street} · {site.address.city}, {site.address.region} {site.address.postalCode}</p>
-      <h2 class="display mx-auto mt-5 max-w-5xl text-5xl sm:text-7xl lg:text-8xl" data-split>Bring your car to FSE</h2>
-      <p class="mx-auto mt-6 max-w-xl text-white/85" data-reveal>{site.address.street}, {site.address.city}. Open {weekdays.days}, {weekdays.time}.</p>
-      <div class="mt-9 flex flex-wrap justify-center gap-3" data-reveal>
-        <a href={url('/contact-us')} class="btn btn-primary" data-magnetic>Get a quote</a>
-        <a href={site.phoneHref} class="btn btn-ghost" data-magnetic>Call {site.phone}</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- ═════════ SHOP NEWS ═════════ -->
-  <section class="container-x isolate py-24 lg:py-36">
-    <div class="flex flex-wrap items-end justify-between gap-6">
-      <div>
-        <p class="eyebrow" data-reveal>From the shop</p>
-        <h2 class="display mt-4 text-4xl sm:text-6xl" data-split>Shop news</h2>
-      </div>
-      <a href={`${live}/blog`} class="btn btn-ghost" data-reveal data-magnetic>View all posts</a>
-    </div>
-    <div class="mt-12 border-b border-line">
-      {news.map((n, i) => (
-        <a href={`${live}/post/${n.slug}`} class="news-row" data-reveal>
-          <span class="mono text-xs text-brand">{pad(i + 1)}</span>
-          <h3 class="text-xl leading-tight font-bold font-stretch-[110%] uppercase sm:text-2xl">{n.title}</h3>
-          <p class="text-sm text-mute">{n.text}</p>
-          <span class="arrow text-2xl" aria-hidden="true">↗</span>
-        </a>
-      ))}
-    </div>
-  </section>
-
-  <!-- ═════════ RECOGNITIONS + PARTNERS ═════════ -->
-  <section class="border-t border-line py-16 lg:py-24">
-    <div class="container-x">
-      <p class="eyebrow" data-reveal>Certified</p>
-      <h2 class="display mt-3 text-2xl sm:text-3xl" data-reveal>Recognitions</h2>
-    </div>
-    <div class="marquee mt-6 border-y border-line py-5" data-marquee="45">
-      <ul class="marquee-track">
-        {certifications.map((c) => <li class="flex items-center text-xl font-semibold font-stretch-[115%] uppercase sm:text-3xl"><span class="px-6 sm:px-10">{c}</span><span class="text-brand">/</span></li>)}
-      </ul>
-    </div>
-    <div class="container-x mt-14">
-      <p class="eyebrow" data-reveal>Brands we work with</p>
-      <h2 class="display mt-3 text-2xl sm:text-3xl" data-reveal>Our partners</h2>
-    </div>
-    <div class="marquee mt-6 border-y border-line py-5" data-marquee="-45">
-      <ul class="marquee-track">
-        {partners.map((p) => <li class="flex items-center text-xl font-semibold font-stretch-[115%] uppercase sm:text-3xl"><span class="px-6 sm:px-10">{p}</span><span class="text-brand">/</span></li>)}
-      </ul>
-    </div>
-  </section>
+  <Cta title="Experience the FSE LA difference" text="Visit our Irvine, CA shop or call us to talk about your car. Request a free quote today." />
 </BaseLayout>
-
-<script>
-  import '../scripts/home.ts';
-</script>

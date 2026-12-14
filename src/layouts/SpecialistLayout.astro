@@ -1,0 +1,77 @@
+---
+// One template for the three specialist pages (McLaren, Porsche, European exotics).
+// The words live in src/data/specialists.ts.
+import BaseLayout from './BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import Facts from '../components/Facts.astro';
+import Cta from '../components/Cta.astro';
+import Arrow from '../components/Arrow.astro';
+import { specialistPages, type SpecialistPage } from '../data/specialists';
+import { site } from '../config/site';
+import { url } from '../lib/url';
+interface Props { page: SpecialistPage }
+const { page } = Astro.props;
+const others = specialistPages.filter((p) => p.slug !== page.slug);
+---
+<BaseLayout title={page.metaTitle} description={page.metaDescription}>
+  <Hero photo={page.photo} eyebrow={page.eyebrow} title={page.title} sub={page.sub} tall>
+    <div class="mt-1.5 flex flex-wrap gap-3">
+      <a href={url('/contact-us')} class="btn btn-primary">Get a quote</a>
+      <a href={site.phoneHref} class="btn btn-ghost">Call {site.phone}</a>
+    </div>
+  </Hero>
+
+  <section class="pad-x pt-7"><div class="wrap"><Facts facts={page.facts} /></div></section>
+
+  <section class="section">
+    <div class="wrap grid gap-x-24 gap-y-9 lg:grid-cols-2">
+      <div class="flex flex-col gap-5" data-reveal>
+        <p class="eyebrow">{page.aboutEyebrow}</p>
+        <h2 class="h-section">{page.aboutTitle}</h2>
+      </div>
+      <div class="flex flex-col gap-5 text-mute" data-reveal>
+        {page.paragraphs.map((p) => <p>{p}</p>)}
+      </div>
+    </div>
+  </section>
+
+  {page.list && (
+    <section class="section pt-0">
+      <div class="wrap">
+        <p class="eyebrow mb-6">{page.list.label}</p>
+        <ul class="border-b border-line">
+          {page.list.items.map((item) => <li class="border-t border-line py-5 text-[clamp(1.25rem,2vw,1.75rem)] font-light" data-reveal>{item}</li>)}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {page.features && (
+    <section class="section pt-0">
+      <div class="wrap grid gap-x-10 border-b border-line lg:grid-cols-3">
+        {page.features.map((f) => (
+          <div class="flex flex-col gap-3.5 border-t border-line py-7" data-reveal>
+            <h3 class="h-sub">{f.title}</h3>
+            <p class="text-mute">{f.body}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section class="section pt-0">
+    <div class="wrap">
+      <p class="eyebrow mb-6">Also specialists in</p>
+      <div class="grid gap-5 md:grid-cols-2">
+        {others.map((o) => (
+          <a href={url(o.slug)} class="flex min-h-58 flex-col justify-between gap-14 rounded-xl bg-panel p-8 transition-colors hover:bg-panel-2" data-reveal>
+            <span class="text-mute">{o.teaser}</span>
+            <span class="arrow-link justify-between text-[clamp(2.125rem,3.6vw,3.25rem)] leading-none font-light">{o.name} <Arrow /></span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <Cta title={page.cta.title} text={page.cta.text} />
+</BaseLayout>
