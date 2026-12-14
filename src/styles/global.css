@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+/* Design tokens: the ONE place colors and fonts are defined.
+   Brand colors sampled from the FSE logo (white + racing red). */
+@theme {
+  --color-ink: #0a0a0b;        /* page background */
+  --color-panel: #141416;      /* cards, sections */
+  --color-line: #26262a;       /* borders */
+  --color-mute: #a1a1aa;       /* secondary text (passes AA on ink) */
+  --color-brand: #ef0000;      /* FSE red, from logo */
+  --color-brand-dark: #c20000; /* hover */
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; /* custom brand font: decide in design phase */
+}
+
+@layer base {
+  html { background: var(--color-ink); color: #fff; scroll-behavior: smooth; }
+  body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.01em; }
+  :focus-visible { outline: 2px solid var(--color-brand); outline-offset: 3px; }
+}
+
+@layer components {
+  .btn { @apply inline-flex min-h-11 items-center justify-center rounded-md px-6 text-sm font-semibold tracking-wide uppercase transition-colors; }
+  .btn-primary { @apply bg-brand text-white hover:bg-brand-dark; }
+  .btn-ghost { @apply border border-white/30 text-white hover:border-white hover:bg-white/5; }
+  .eyebrow { @apply text-xs font-semibold tracking-[0.2em] text-brand uppercase; }
+  .container-x { @apply mx-auto w-full max-w-7xl px-5 sm:px-8; }
+}

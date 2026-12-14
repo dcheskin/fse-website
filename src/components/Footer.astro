@@ -1,0 +1,48 @@
+---
+import { site } from '../config/site';
+const year = new Date().getFullYear();
+const policies = [
+  ['Privacy Policy', 'privacy-policy'],
+  ['Cookie Policy', 'cookie-policy'],
+  ['Terms of Service', 'terms-of-service'],
+  ['Refund Policy', 'refund-policy'],
+  ['Purchase Order Terms', 'purchase-order-terms'],
+];
+---
+<footer class="mt-24 border-t border-line bg-panel">
+  <div class="container-x grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
+    <div>
+      <p class="font-display text-lg font-bold">{site.name}</p>
+      <p class="mt-3 text-sm text-mute">Exotic and supercar service, collision repair, motorsport support and performance parts in Irvine, California.</p>
+      <a href={site.instagram} class="mt-4 inline-block text-sm text-white/85 underline-offset-4 hover:underline">Instagram</a>
+    </div>
+    <div>
+      <p class="eyebrow">Hours</p>
+      <ul class="mt-3 space-y-1 text-sm text-white/85">
+        {site.hours.map((h) => <li>{h.days}: {h.time}</li>)}
+      </ul>
+    </div>
+    <div>
+      <p class="eyebrow">Contact</p>
+      <address class="mt-3 space-y-1 text-sm not-italic text-white/85">
+        <p>{site.address.street}, {site.address.city}, {site.address.region} {site.address.postalCode}</p>
+        <p><a href={site.phoneHref} class="hover:underline">{site.phone}</a></p>
+        <p>Service: <a href={`mailto:${site.emailService}`} class="hover:underline">{site.emailService}</a></p>
+        <p>Parts &amp; Sales: <a href={`mailto:${site.emailSales}`} class="hover:underline">{site.emailSales}</a></p>
+      </address>
+    </div>
+    <div>
+      <p class="eyebrow">Policies</p>
+      <ul class="mt-3 space-y-1 text-sm text-white/85">
+        {policies.map(([label, slug]) => (
+          <li><a href={`${site.liveUrl}/${slug}`} class="hover:underline">{label}</a></li>
+        ))}
+      </ul>
+    </div>
+  </div>
+  <div class="border-t border-line">
+    <p class="container-x py-5 text-xs text-mute">
+      © {year} {site.legalName}. All rights reserved. | BAR Automotive Repair Dealer Reg. No. {site.barLicense} | <a href={site.phoneHref} class="hover:underline">{site.phone}</a>
+    </p>
+  </div>
+</footer>

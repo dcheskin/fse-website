@@ -1,0 +1,47 @@
+---
+// Same URL as the live Wix page (/contact-us) so Google rankings carry over at launch.
+// The online quote form is NOT here yet: GitHub Pages can't send email. It gets wired
+// (Cloudflare Worker + Turnstile spam check + Resend email) before launch — see specs/.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../config/site';
+const mapQuery = encodeURIComponent(`${site.name}, ${site.address.street}, ${site.address.city}, ${site.address.region} ${site.address.postalCode}`);
+---
+<BaseLayout title="Contact & Get a Quote | FSE LA Irvine" description={`Contact FSE LA in Irvine, CA. Call ${site.phone} or email ${site.emailService} for exotic car service, collision repair and parts.`}>
+  <section class="container-x py-20">
+    <p class="eyebrow">Contact</p>
+    <h1 class="mt-3 text-4xl font-extrabold uppercase sm:text-5xl">Get a quote</h1>
+    <p class="mt-4 max-w-2xl text-white/80">Tell us about your car and what it needs. The fastest way to reach us is by phone during business hours.</p>
+
+    <div class="mt-12 grid gap-4 md:grid-cols-3">
+      <a href={site.phoneHref} class="rounded-lg border border-line bg-panel p-6 hover:border-brand">
+        <p class="eyebrow">Call</p>
+        <p class="mt-2 text-2xl font-bold">{site.phone}</p>
+        <p class="mt-1 text-sm text-mute">Mon – Fri, 10am – 6pm</p>
+      </a>
+      <a href={`mailto:${site.emailService}?subject=Service%20quote%20request`} class="rounded-lg border border-line bg-panel p-6 hover:border-brand">
+        <p class="eyebrow">Service</p>
+        <p class="mt-2 text-lg font-bold break-all">{site.emailService}</p>
+        <p class="mt-1 text-sm text-mute">Maintenance, repair, collision, detailing</p>
+      </a>
+      <a href={`mailto:${site.emailSales}?subject=Parts%20inquiry`} class="rounded-lg border border-line bg-panel p-6 hover:border-brand">
+        <p class="eyebrow">Parts &amp; Sales</p>
+        <p class="mt-2 text-lg font-bold break-all">{site.emailSales}</p>
+        <p class="mt-1 text-sm text-mute">Brakes, wheels, exhaust, accessories</p>
+      </a>
+    </div>
+
+    <div class="mt-12 grid gap-8 md:grid-cols-2">
+      <div>
+        <p class="eyebrow">Visit</p>
+        <address class="mt-3 text-lg not-italic">{site.address.street}<br />{site.address.city}, {site.address.region} {site.address.postalCode}</address>
+        <a href={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`} class="btn btn-ghost mt-5">Open in Google Maps</a>
+      </div>
+      <div>
+        <p class="eyebrow">Hours</p>
+        <ul class="mt-3 space-y-1 text-lg">
+          {site.hours.map((h) => <li>{h.days}: {h.time}</li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
