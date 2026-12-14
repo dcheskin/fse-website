@@ -1,0 +1,23 @@
+---
+// Numbered service rows: name and one-line promise on the left, detail and checklist on the right.
+interface Props { blocks: { id: string; title: string; tagline: string; body: string; items: string[] }[] }
+const { blocks } = Astro.props;
+const num = (i: number) => String(i + 1).padStart(2, '0');
+---
+<div class="border-b border-line">
+  {blocks.map((b, i) => (
+    <article id={b.id} class="grid gap-x-16 gap-y-6 border-t border-line py-[clamp(2rem,4vw,3.5rem)] lg:grid-cols-[1fr_1.6fr]" data-reveal>
+      <div>
+        <p class="label mb-3">{num(i)}</p>
+        <h3 class="h-sub">{b.title}</h3>
+        <p class="mt-3 max-w-md text-mute">{b.tagline}</p>
+      </div>
+      <div>
+        <p class="max-w-3xl text-mute">{b.body}</p>
+        <ul class="rule-list mt-6 grid gap-x-8 sm:grid-cols-2">
+          {b.items.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+    </article>
+  ))}
+</div>

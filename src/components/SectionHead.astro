@@ -1,0 +1,14 @@
+---
+// Small label + big section title, with an optional link on the right.
+import Arrow from './Arrow.astro';
+import { url } from '../lib/url';
+interface Props { eyebrow: string; title: string; link?: string; href?: string }
+const { eyebrow, title, link, href } = Astro.props;
+---
+<div class="mb-[clamp(1.75rem,3.4vw,3rem)] flex flex-wrap items-end justify-between gap-x-10 gap-y-5" data-reveal>
+  <div class="flex flex-col gap-4">
+    <p class="eyebrow">{eyebrow}</p>
+    <h2 class="h-section max-w-[56rem]">{title}</h2>
+  </div>
+  {link && href && <a href={url(href)} class="arrow-link">{link} <Arrow /></a>}
+</div>

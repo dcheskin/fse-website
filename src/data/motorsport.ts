@@ -1,0 +1,26 @@
+// Copy for the motorsport page. Text is taken from the live www.fse-la.com/motorsport (2026-12-14).
+export const motorsport = {
+  intro: "Whether you're building your first track car or competing at the highest level, FSE LA provides professional motorsport services designed for performance, reliability, and confidence on the track. From race car preparation and performance upgrades to trackside support and vehicle transportation, our experienced team is committed to helping drivers get the most out of every lap.",
+  areas: [
+    { id: 'race-preparation', name: 'Race preparation', title: 'Performance upgrades & race preparation', tagline: 'Build your vehicle for maximum performance on and off the track.',
+      body: "Every successful race begins with proper preparation. We provide performance upgrades and race-ready vehicle preparation tailored to your driving style and goals. Whether you're preparing for a weekend track day or a competitive racing season, we help optimize your vehicle for speed, reliability, and safety.",
+      items: ['Performance Suspension Upgrades', 'Brake System Upgrades', 'Exhaust Systems', 'Performance Cooling Systems', 'Wheel & Tire Setup', 'Track-Day Vehicle Preparation', 'Race Car Inspection', 'Custom Performance Solutions'] },
+    { id: 'trackside-support', name: 'Trackside support', title: 'Trackside support', tagline: 'Professional race-day support when every second matters.',
+      body: 'Our team provides on-site trackside support to help keep your vehicle performing at its best throughout race weekends. From pre-session inspections and setup adjustments to emergency repairs and technical support, we work alongside you so you can stay focused on driving.',
+      items: ['Pre-Race Inspection', 'Vehicle Setup Adjustments', 'Tire Pressure & Alignment Checks', 'Brake & Suspension Adjustments', 'Trackside Mechanical Repairs', 'Data Review Assistance', 'Race Weekend Technical Support'] },
+    { id: 'driver-development', name: 'Driver development', title: 'Driver development', tagline: 'Improve your skills with professional driver coaching.',
+      body: "Performance isn't only about the car—it's also about the driver. Our driver development program helps drivers build confidence, improve consistency, and develop the skills needed to become faster and safer on the track. Whether you're attending your first HPDE event or preparing for competitive racing, we provide guidance tailored to your experience level.",
+      items: ['Beginner Driver Coaching', 'Performance Driving Techniques', 'Cornering & Braking Instruction', 'Racing Line Development', 'Data Review & Performance Analysis', 'Advanced Driver Training'] },
+    { id: 'transportation', name: 'Transportation', title: 'Race car transportation', tagline: 'Safe and reliable transportation for your race vehicle.',
+      body: 'Transporting a race car requires specialized equipment and careful handling. We offer dependable race car transportation services to and from race tracks, testing events, and performance facilities, giving you one less thing to worry about before race day.',
+      items: ['Track Transportation', 'Event Logistics', 'Vehicle Loading & Secure Transport', 'Multi-Day Event Support', 'Pick-Up & Delivery', 'Regional Race Transportation'] },
+    { id: 'maintenance', name: 'Maintenance', title: 'Performance maintenance & technical inspection', tagline: 'Keep your race car performing at its highest level.',
+      body: 'Track driving places extreme demands on every component of your vehicle. Regular inspections and preventative maintenance are essential for reliability and safety. Our technicians perform comprehensive inspections before and after every event to identify wear and address issues before they become costly failures.',
+      items: ['Race Car Maintenance', 'Track Safety Inspection', 'Brake System Inspection', 'Suspension Inspection', 'Fluid Replacement', 'Performance Alignment', 'Post-Event Inspection'] },
+    { id: 'fabrication', name: 'Fabrication', title: 'Custom fabrication & motorsport solutions', tagline: 'Custom solutions built for serious performance.',
+      body: 'Every race car is unique. We provide custom fabrication and specialized motorsport solutions to help meet the demands of competitive driving. From custom mounting solutions to cooling upgrades and chassis modifications, we build components that support your performance goals.',
+      items: ['Custom Fabrication', 'Performance Component Installation', 'Cooling & Airflow Improvements', 'Mounting Solutions', 'Chassis Modifications', 'Motorsport Consultation'] },
+  ],
+  why: "Choosing the right motorsport partner means working with a team that understands both the technical demands of high-performance vehicles and the challenges of race weekends. At FSE LA, we combine hands-on experience, precision workmanship, and a passion for motorsports to deliver dependable support on and off the track.",
+  cta: { title: 'Talk to our motorsport team', text: 'Track preparation, race support and FSE-developed parts. Call us or request a free quote.' },
+};

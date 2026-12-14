@@ -1,11 +1,13 @@
 ---
 // Every page is wrapped in this layout: <head> tags, SEO, header, footer.
-import '@fontsource-variable/archivo/wdth.css';
-import '@fontsource-variable/jetbrains-mono';
+import '@fontsource/barlow/300.css';
+import '@fontsource/barlow/400.css';
+import '@fontsource/barlow/500.css';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Intro from '../components/Intro.astro';
+import MenuOverlay from '../components/MenuOverlay.astro';
 import { site, isProduction } from '../config/site';
 import { url } from '../lib/url';
 
@@ -69,11 +71,12 @@ const localBusiness = {
     <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
     <link rel="sitemap" href={url('/sitemap-index.xml')} />
     <script type="application/ld+json" set:html={JSON.stringify(localBusiness)} />
-    <!-- Turn the motion layer on before first paint (skipped for visitors who prefer reduced motion).
-         Failsafe: if the scripts never start, everything hidden for animation is shown after 5s. -->
+    <!-- Mark the page as scripted, and turn motion on before first paint (skipped for visitors who prefer
+         reduced motion). Failsafe: if the scripts never start, everything hidden for animation is shown after 5s. -->
     <script is:inline>
       (function () {
         var d = document.documentElement;
+        d.classList.add('js');
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         d.classList.add('motion');
         // The opening sequence plays once per browser session (add ?intro to the address to see it again).
@@ -83,21 +86,19 @@ const localBusiness = {
     </script>
   </head>
   <body class="min-h-screen">
-    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded focus:bg-white focus:px-4 focus:py-2 focus:text-black">Skip to content</a>
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded focus:bg-paper focus:px-4 focus:py-2 focus:text-ink">Skip to content</a>
     {!isProduction && (
-      <div class="bg-brand px-4 py-1.5 text-center text-xs font-medium text-white">
+      <p class="border-b border-line bg-panel px-4 py-1.5 text-center text-xs text-mute">
         Draft preview of the new FSE LA website — not live yet. Current site: <a class="underline" href={site.liveUrl}>fse-la.com</a>
-      </div>
+      </p>
     )}
-    <div class="grain" aria-hidden="true"></div>
-    <div class="shift" aria-hidden="true"></div>
-    <div class="cursor" aria-hidden="true"><div class="cursor-ring"><span class="cursor-label"></span></div><div class="cursor-dot"></div></div>
     {intro && <Intro />}
     <Header />
     <main id="main">
       <slot />
     </main>
     <Footer />
+    <MenuOverlay />
     <script>
       import '../scripts/site.ts';
     </script>

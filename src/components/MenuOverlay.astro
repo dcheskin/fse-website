@@ -1,0 +1,62 @@
+---
+// The big menu: a dark glass panel over the page. Five large words on the left pick a section;
+// the right side shows that section as an accordion of photo cards. Opened by the header button
+// (see src/scripts/site.ts). Built on <dialog> and <details>, so Esc, focus and the accordion
+// behave the way the browser does them natively.
+import { Image } from 'astro:assets';
+import { menu } from '../data/menu';
+import { site } from '../config/site';
+import { url } from '../lib/url';
+---
+<dialog class="menu" id="site-menu" aria-label="Menu">
+  <div class="flex h-full flex-col gap-x-16 gap-y-6 overflow-y-auto overscroll-contain p-[clamp(1.25rem,4vw,3.5rem)] md:flex-row">
+    <button type="button" class="icon-btn absolute top-4 right-4 z-10 bg-white/8 hover:bg-white/15 md:top-5 md:right-5 md:h-13 md:w-13" data-menu-close aria-label="Close menu">
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 5l14 14M19 5L5 19" /></svg>
+    </button>
+
+    <div class="flex shrink-0 flex-col justify-between gap-10 md:w-[min(24rem,34%)]">
+      <div role="tablist" aria-label="Sections" aria-orientation="vertical" class="mr-12 flex gap-x-6 gap-y-2 overflow-x-auto md:mr-0 md:flex-col md:overflow-visible">
+        {menu.map((section, i) => (
+          <button type="button" role="tab" class="menu-tab" id={`menu-tab-${i}`} aria-controls={`menu-panel-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-menu-tab={i}>{section.label}</button>
+        ))}
+      </div>
+      <address class="hidden flex-col gap-1.5 text-mute not-italic md:flex">
+        <a href={site.phoneHref} class="text-[1.375rem] text-paper">{site.phone}</a>
+        <span>{site.address.street}, {site.address.city}, {site.address.region} {site.address.postalCode}</span>
+        <span>{site.hours[0].days} · {site.hours[0].time}</span>
+      </address>
+    </div>
+
+    <div class="min-w-0 flex-1 md:pt-1.5 md:pr-[clamp(0rem,5vw,4.5rem)]">
+      {menu.map((section, i) => (
+        <div role="tabpanel" id={`menu-panel-${i}`} aria-labelledby={`menu-tab-${i}`} hidden={i !== 0}>
+          {section.groups.map((group, j) => (
+            <details class="menu-group" name={`menu-${i}`} open={j === 0}>
+              <summary><span>{group.title}</span><span class="menu-sign" aria-hidden="true"></span></summary>
+              <div class="grid gap-x-10 gap-y-7 pt-1.5 pb-9 sm:grid-cols-2 xl:grid-cols-[repeat(2,minmax(0,19rem))]">
+                {group.cards.map((card) => (
+                  <a href={url(card.href)} class="flex flex-col gap-3">
+                    <span class="text-[1.3125rem] leading-tight font-medium">{card.title}</span>
+                    <span class="media aspect-video">
+                      <Image src={card.photo.src} alt="" widths={[400, 640]} sizes="(min-width: 640px) 19rem, 90vw" loading="lazy" class="tile-img" />
+                      <span class="tile-shade"></span>
+                      <span class="pill absolute bottom-3.5 left-3.5 max-w-[calc(100%-1.75rem)]">{card.pill}</span>
+                    </span>
+                  </a>
+                ))}
+              </div>
+            </details>
+          ))}
+          <a href={url(section.href)} class="arrow-link mt-5">
+            {section.label}
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </a>
+        </div>
+      ))}
+      <div class="mt-8 flex flex-col gap-3 border-t border-line pt-6 md:hidden">
+        <a href={url('/contact-us')} class="btn btn-primary">Get a quote</a>
+        <a href={site.phoneHref} class="btn btn-ghost">Call {site.phone}</a>
+      </div>
+    </div>
+  </div>
+</dialog>

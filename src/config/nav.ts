@@ -1,14 +1,10 @@
-// Top navigation. Links not built yet point to the live Wix site so nothing is a dead end.
-import { site } from './site';
-
-export type NavItem = { label: string; href: string; external?: boolean };
+// Top navigation. Every item is a page of this site; `match` lists the pages that light the item up.
+export type NavItem = { label: string; href: string; match: string[] };
 
 export const nav: NavItem[] = [
-  { label: 'Service', href: `${site.liveUrl}/tune-up-mechanical-services`, external: true },
-  { label: 'Collision', href: `${site.liveUrl}/automotivecollisionrepair`, external: true },
-  { label: 'Specialists', href: `${site.liveUrl}/mclaren`, external: true },
-  { label: 'Motorsport', href: `${site.liveUrl}/motorsport`, external: true },
-  { label: 'Store', href: `${site.liveUrl}/fse-performance-shop`, external: true },
-  { label: 'Blog', href: `${site.liveUrl}/blog`, external: true },
-  { label: 'Contact', href: '/contact-us' },
+  { label: 'Service', href: '/tune-up-mechanical-services', match: ['/tune-up-mechanical-services', '/automotivecollisionrepair', '/detailing-vehicle-protection'] },
+  { label: 'Specialists', href: '/mclaren', match: ['/mclaren', '/porsche', '/european-exotics'] },
+  { label: 'Motorsport', href: '/motorsport', match: ['/motorsport'] },
+  { label: 'Store', href: '/fse-performance-shop', match: ['/fse-performance-shop'] },
+  { label: 'Journal', href: '/blog', match: ['/blog'] },
 ];

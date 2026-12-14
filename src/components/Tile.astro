@@ -1,0 +1,18 @@
+---
+// Photo tile: the picture fills the tile, a small glass label sits top left, the title sits on the picture.
+import { Image } from 'astro:assets';
+import type { Photo } from '../data/photos';
+import { url } from '../lib/url';
+interface Props { photo: Photo; title: string; pill?: string; sub?: string; href?: string; ratio?: string; sizes?: string }
+const { photo, title, pill, sub, href, ratio = '3 / 4', sizes = '(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw' } = Astro.props;
+const Tag = href ? 'a' : 'div';
+---
+<Tag href={href ? url(href) : undefined} class="tile" style={`aspect-ratio: ${ratio}`} data-reveal>
+  <Image src={photo.src} alt={photo.alt} widths={[480, 800, 1200]} sizes={sizes} class="tile-img" />
+  <span class="tile-shade"></span>
+  {pill && <span class="pill absolute top-4 left-4">{pill}</span>}
+  <span class="absolute inset-x-5 bottom-5">
+    <span class="block text-2xl leading-tight">{title}</span>
+    {sub && <span class="mt-1.5 block text-base text-mute">{sub}</span>}
+  </span>
+</Tag>
