@@ -1,5 +1,5 @@
 // Motion layer shared by every page: smooth scrolling, scroll reveals, custom cursor,
-// shift-light progress bar, magnetic buttons, marquees and the intro curtain.
+// shift-light progress bar, magnetic buttons, marquees and the opening sequence.
 // If the visitor prefers reduced motion (or JavaScript is off) none of this runs and
 // the site is a normal static page.
 import gsap from 'gsap';
@@ -86,24 +86,16 @@ export function countUp(el: HTMLElement, duration = 1.6) {
   gsap.to(o, { v: target, duration, ease: 'expo.out', onUpdate: () => { el.textContent = Math.round(o.v).toLocaleString('en-US'); } });
 }
 
-// ───────────────────────── intro curtain ─────────────────────────
-/** Resolves when the page is revealed (immediately on pages without an intro). */
+// ───────────────────────── intro ─────────────────────────
+/** Resolves when the page is revealed (immediately on pages without an intro, or on a repeat visit). */
 export const introDone: Promise<void> = new Promise((resolve) => {
-  const intro = document.querySelector<HTMLElement>('.intro');
-  if (!motion || !intro) return resolve();
-  const count = intro.querySelector<HTMLElement>('.intro-count')!;
-  const bar = intro.querySelector<HTMLElement>('.intro-bar')!;
-  const seen = sessionStorage.getItem('fse-intro') === '1';
-  sessionStorage.setItem('fse-intro', '1');
+  const intro = document.querySelector<HTMLElement>('[data-intro]');
+  if (!motion || !intro || getComputedStyle(intro).display === 'none') { intro?.remove(); return resolve(); }
+  try { sessionStorage.setItem('fse-intro', '1'); } catch { /* private mode: the intro simply plays again */ }
   lenis?.stop();
   window.scrollTo(0, 0);
-  const o = { v: 0 };
-  gsap.timeline({ onComplete: () => intro.remove() })
-    .to(o, { v: 100, duration: seen ? 0.5 : 1.3, ease: 'power2.inOut', onUpdate: () => { count.textContent = String(Math.round(o.v)).padStart(3, '0'); } })
-    .to(bar, { scaleX: 1, duration: seen ? 0.5 : 1.3, ease: 'power2.inOut' }, 0)
-    .add(() => { lenis?.start(); resolve(); }, '+=0.1')
-    .to(intro.querySelectorAll('.intro-count, .intro-meta'), { yPercent: -40, opacity: 0, duration: 0.5, ease: 'power2.in' }, '<')
-    .to(intro, { yPercent: -100, duration: 0.9, ease: 'expo.inOut' }, '<0.1');
+  import('./intro').then(({ runIntro }) => runIntro(intro, { onReveal: () => { lenis?.start(); resolve(); } }))
+    .catch((err) => { console.error('intro failed', err); intro.remove(); lenis?.start(); resolve(); });
 });
 
 // ───────────────────────── everything else ─────────────────────────

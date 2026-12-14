@@ -11,6 +11,7 @@
   --color-brand: #ef0000;      /* FSE red, from logo */
   --color-brand-dark: #c20000; /* hover */
   --color-heat: #ff6a1a;       /* glowing brake rotor, sparks */
+  --color-ember: #ffc721;      /* rotor at peak heat (intro: matches the last frame of the clip) */
   --color-steel: #a9adb4;      /* 3D wheel metal */
   --color-carbon: #303136;     /* 3D carbon-ceramic rotor */
   --color-rubber: #121214;     /* 3D tire */
@@ -68,12 +69,29 @@
 .cursor.is-label .cursor-label { opacity: 1; }
 .cursor.is-label .cursor-dot { opacity: 0; }
 
-/* Intro curtain (home page only). */
-.intro { position: fixed; inset: 0; z-index: 80; display: none; background: var(--color-ink); }
-.motion .intro { display: grid; place-items: center; }
-.intro-count { font-family: var(--font-display); font-stretch: 125%; font-weight: 800; font-size: clamp(4rem, 18vw, 14rem); line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -0.04em; }
-.intro-bar { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--color-brand); transform: scaleX(0); transform-origin: left; }
-.intro-meta { position: absolute; left: 1.25rem; right: 1.25rem; bottom: 1.5rem; display: flex; justify-content: space-between; }
+/* Logo artwork (header, footer, intro). */
+.logo { display: block; }
+.logo-s { fill: var(--color-brand); }
+.logo-w { fill: white; }
+
+/* Opening sequence (home page only): rotor clip → glowing ring → logo. See src/scripts/intro.ts. */
+.intro { position: fixed; inset: 0; z-index: 80; display: none; overflow: hidden; background: black; }
+.motion:not(.intro-seen) .intro { display: block; }
+.intro-stage { position: absolute; top: 50%; left: 50%; width: 125vmin; height: 125vmin; margin: -62.5vmin 0 0 -62.5vmin; }
+.intro-video { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0;
+  -webkit-mask-image: radial-gradient(closest-side, black 78%, transparent 99%); mask-image: radial-gradient(closest-side, black 78%, transparent 99%); }
+.intro-ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; opacity: 0; will-change: transform, opacity; }
+.intro-ring circle { fill: none; }
+.intro-ring-core { stroke: var(--color-ember); }
+.intro-ring-glow { stroke: var(--color-heat); filter: blur(26px); }
+.intro-flash { position: absolute; inset: 0; opacity: 0; pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--color-heat) 55%, transparent) 0%, color-mix(in srgb, var(--color-brand) 16%, transparent) 34%, transparent 62%); }
+.intro-logo { --w: min(86vw, 41rem); position: absolute; top: 50%; left: 50%; width: var(--w); height: calc(var(--w) * 96 / 639);
+  margin: calc(var(--w) * -48 / 639) 0 0 calc(var(--w) / -2); overflow: visible; visibility: hidden; fill: white; will-change: transform; }
+.intro-s { fill: var(--color-brand); }
+.intro-skip { position: absolute; right: 1.25rem; bottom: 1.25rem; min-height: 2.75rem; padding: 0 1.1rem; border: 1px solid color-mix(in srgb, white 22%, transparent); border-radius: 999px;
+  font-size: 0.62rem; color: color-mix(in srgb, white 70%, transparent); opacity: 0; cursor: pointer; transition: color 0.2s, border-color 0.2s; }
+.intro-skip:hover, .intro-skip:focus-visible { color: white; border-color: white; }
 
 /* Header: slides away while scrolling down, comes back when scrolling up. */
 .site-header { transition: transform 0.5s var(--ease-expo), background-color 0.4s, border-color 0.4s; }

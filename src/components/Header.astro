@@ -1,7 +1,6 @@
 ---
 // Site header. Mobile menu uses a native <details> element: works with zero JavaScript.
-import { Image } from 'astro:assets';
-import logo from '../assets/img/logo.png';
+import Logo from './Logo.astro';
 import { nav } from '../config/nav';
 import { site } from '../config/site';
 import { url } from '../lib/url';
@@ -9,7 +8,7 @@ import { url } from '../lib/url';
 <header class="site-header is-top sticky top-0 z-40 border-b border-line bg-ink/85 backdrop-blur-md">
   <div class="container-x flex h-16 items-center justify-between gap-6">
     <a href={url('/')} class="shrink-0" aria-label={`${site.name} home`}>
-      <Image src={logo} alt={site.name} width={160} class="h-auto w-36 sm:w-40" loading="eager" />
+      <Logo class="h-auto w-36 sm:w-40" />
     </a>
 
     <nav aria-label="Main" class="hidden lg:block">
