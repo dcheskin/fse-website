@@ -9,7 +9,8 @@ const policies = [
   ['Purchase Order Terms', 'purchase-order-terms'],
 ];
 ---
-<footer class="mt-24 border-t border-line bg-panel">
+<footer class="overflow-hidden border-t border-line bg-panel">
+  <p class="footer-word display display-outline pointer-events-none px-3 pt-10 whitespace-nowrap select-none" data-drift="-12" aria-hidden="true">{site.name} · {site.address.city}</p>
   <div class="container-x grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
     <div>
       <p class="font-display text-lg font-bold">{site.name}</p>
