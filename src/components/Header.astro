@@ -6,23 +6,23 @@ import { nav } from '../config/nav';
 import { site } from '../config/site';
 import { url } from '../lib/url';
 ---
-<header class="sticky top-0 z-40 border-b border-line bg-ink/90 backdrop-blur">
+<header class="site-header is-top sticky top-0 z-40 border-b border-line bg-ink/85 backdrop-blur-md">
   <div class="container-x flex h-16 items-center justify-between gap-6">
     <a href={url('/')} class="shrink-0" aria-label={`${site.name} home`}>
       <Image src={logo} alt={site.name} width={160} class="h-auto w-36 sm:w-40" loading="eager" />
     </a>
 
     <nav aria-label="Main" class="hidden lg:block">
-      <ul class="flex items-center gap-7 text-sm font-medium tracking-wide text-white/85 uppercase">
+      <ul class="mono flex items-center gap-7 text-[0.7rem] font-medium text-white/80">
         {nav.map((item) => (
-          <li><a href={url(item.href)} class="hover:text-white">{item.label}</a></li>
+          <li><a href={url(item.href)} class="transition-colors hover:text-brand">{item.label}</a></li>
         ))}
       </ul>
     </nav>
 
     <div class="flex items-center gap-3">
-      <a href={site.phoneHref} class="hidden text-sm font-semibold text-white/85 hover:text-white sm:block">{site.phone}</a>
-      <a href={url('/contact-us')} class="btn btn-primary hidden sm:inline-flex">Get a quote</a>
+      <a href={site.phoneHref} class="mono hidden text-xs font-semibold text-white/85 hover:text-white sm:block">{site.phone}</a>
+      <a href={url('/contact-us')} class="btn btn-primary hidden min-h-10 px-5 text-xs sm:inline-flex" data-magnetic>Get a quote</a>
 
       <details class="group relative lg:hidden">
         <summary class="flex min-h-11 min-w-11 cursor-pointer list-none items-center justify-center rounded-md border border-line [&::-webkit-details-marker]:hidden" aria-label="Open menu">
