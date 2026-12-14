@@ -14,7 +14,7 @@ Rules for every AI agent working here. Global rules: `~/sys/AGENTS.md`. Plain-En
 4. **URLs are contracts.** Keep live Wix slugs identical (`/contact-us`, `/mclaren`, `/automotivecollisionrepair`…). No trailing slashes. Any slug change needs a 301 entry in the redirect map.
 5. **Real copy only.** No Lorem Ipsum. Copy from live fse-la.com or approved specs; mark anything drafted by an agent in the PR.
 6. **Zero JS by default.** Add client JavaScript only for real interactivity, as an Astro island.
-7. **Images** go in `src/assets/img/` and render with `astro:assets` `<Image>` with alt text. Never raw `<img>` for photos; never video files in the repo.
+7. **Images** go in `src/assets/img/` and render with `astro:assets` `<Image>` with alt text. Never raw `<img>` for photos; never video files in the repo. Exception (owner-approved 2026-12-14): the home intro clips in `public/media/`, under 2 MB each.
 8. **No secrets in Git.** Only `.env.example` with variable names. Nothing secret behind `PUBLIC_` prefixes.
 9. **Never weaken checks** (CI, `astro check`, noindex test) to make a build pass.
 10. **Design tokens only** from `src/styles/global.css` `@theme`. No random hex colors in pages.
