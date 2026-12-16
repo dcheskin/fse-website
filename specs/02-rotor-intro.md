@@ -1,5 +1,7 @@
 # 02 — Rotor intro (home page opening sequence)
 
+**Superseded in part (2026-12-16):** the rotor clip is still used, but steps 2-4 (ring becomes the S, logo lockup, hand-over) were replaced by the transition in `specs/04-track-app.md`.
+
 Status: built on branch `feat/rotor-intro`, waiting for owner approval. Drafted by an AI agent.
 
 ## What the visitor sees (about 6 seconds, once per browser session)

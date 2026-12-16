@@ -15,6 +15,11 @@ import wheel3 from '../assets/img/wheel-3.jpg';
 import rotorCold from '../assets/img/rotor-cold.jpg';
 import rotorRed from '../assets/img/rotor-red.jpg';
 import rotorGlow from '../assets/img/rotor-glow.jpg';
+import gt3Cup from '../assets/img/gt3-cup.webp';
+import gt3 from '../assets/img/gt3.webp';
+import caliper from '../assets/img/caliper.webp';
+import exhaust from '../assets/img/exhaust.webp';
+import wheelCut from '../assets/img/wheel-cut.webp';
 
 export type Photo = { src: ImageMetadata; alt: string };
 
@@ -34,4 +39,10 @@ export const photos = {
   rotorCold: { src: rotorCold, alt: 'FSE carbon-ceramic brake rotor spinning in the dark' },
   rotorRed: { src: rotorRed, alt: 'FSE carbon-ceramic brake rotor glowing red under braking' },
   rotorGlow: { src: rotorGlow, alt: 'FSE carbon-ceramic brake rotor glowing orange at full heat' },
+  gt3Cup: { src: gt3Cup, alt: 'Porsche 911 race car with an FSE LA windshield banner on track' },
+  gt3: { src: gt3, alt: 'Silver Porsche 911 GT3 RS at speed on a race track' },
+  caliper: { src: caliper, alt: 'Red McLaren brake caliper on a drilled carbon-ceramic rotor' },
+  exhaust: { src: exhaust, alt: 'Performance exhaust system' },
+  wheelCut: { src: wheelCut, alt: 'Forged wheel being cut in the machine' },
 } satisfies Record<string, Photo>;
+export type PhotoKey = keyof typeof photos;
