@@ -92,7 +92,7 @@
 .menu[open]::backdrop { animation: fade-in 0.4s var(--ease-out); }
 @keyframes menu-in { from { opacity: 0; transform: translateY(12px); } }
 @keyframes fade-in { from { opacity: 0; } }
-html:has(.menu[open]), html.intro-lock { overflow: hidden; }
+html:has(.menu[open]) { overflow: hidden; }
 .menu-tab { display: block; flex: none; padding-block: 0.125rem; text-align: left; font-size: clamp(1.75rem, 5.4vw, 4.875rem); font-weight: 300; line-height: 1.08; letter-spacing: -0.02em; color: var(--color-dim); cursor: pointer; transition: color 0.3s var(--ease-out); }
 .menu-tab:hover, .menu-tab[aria-selected="true"] { color: var(--color-paper); }
 .menu-group { border-bottom: 1px solid var(--color-line); }
@@ -112,25 +112,6 @@ html:has(.menu[open]), html.intro-lock { overflow: hidden; }
 .logo { display: block; }
 .logo-s { fill: var(--color-brand); }
 .logo-w { fill: white; }
-
-/* Opening sequence (home page only): rotor clip → glowing ring → logo. See src/scripts/intro.ts. */
-.intro { position: fixed; inset: 0; z-index: 80; display: none; overflow: hidden; background: black; }
-.motion:not(.intro-seen) .intro { display: block; }
-.intro-stage { position: absolute; top: 50%; left: 50%; width: 125vmin; height: 125vmin; margin: -62.5vmin 0 0 -62.5vmin; }
-.intro-video { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0;
-  -webkit-mask-image: radial-gradient(closest-side, black 78%, transparent 99%); mask-image: radial-gradient(closest-side, black 78%, transparent 99%); }
-.intro-ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; opacity: 0; will-change: transform, opacity; }
-.intro-ring circle { fill: none; }
-.intro-ring-core { stroke: var(--color-ember); }
-.intro-ring-glow { stroke: var(--color-heat); filter: blur(26px); }
-.intro-flash { position: absolute; inset: 0; opacity: 0; pointer-events: none;
-  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--color-heat) 55%, transparent) 0%, color-mix(in srgb, var(--color-brand) 16%, transparent) 34%, transparent 62%); }
-.intro-logo { --w: min(86vw, 41rem); position: absolute; top: 50%; left: 50%; width: var(--w); height: calc(var(--w) * 96 / 639);
-  margin: calc(var(--w) * -48 / 639) 0 0 calc(var(--w) / -2); overflow: visible; visibility: hidden; fill: white; will-change: transform; }
-.intro-s { fill: var(--color-brand); }
-.intro-skip { position: absolute; right: 1.25rem; bottom: 1.25rem; min-height: 2.75rem; padding: 0 1.1rem; border: 1px solid rgb(255 255 255 / 0.3); border-radius: 6px;
-  color: var(--color-paper); opacity: 0; cursor: pointer; transition: border-color 0.2s; }
-.intro-skip:hover, .intro-skip:focus-visible { border-color: white; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }

@@ -26,6 +26,8 @@ export const site = {
   barLicense: 'ARD 297767',
   warranty: '12 months / 10,000 miles',
   instagram: 'https://www.instagram.com/fse_la/',
+  facebook: 'https://www.facebook.com/profile.php?id=100086965931567',
+  yelp: 'https://www.yelp.com/biz/fse-la-complete-auto-center-irvine-2',
   // Live site that this draft will eventually replace.
   liveUrl: 'https://www.fse-la.com',
 } as const;

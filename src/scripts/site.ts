@@ -1,5 +1,5 @@
 // The small amount of script every page shares: the header turning to glass on scroll, the big
-// menu, sections fading in once, and (home page) the opening sequence.
+// menu, and sections fading in once.
 // Without JavaScript the site is a normal static page: all content visible, menu button jumps
 // to the links in the footer.
 const root = document.documentElement;
@@ -64,22 +64,6 @@ if (motion && 'IntersectionObserver' in window) {
   $$('[data-reveal]').forEach((el) => io.observe(el));
 } else {
   $$('[data-reveal]').forEach((el) => el.classList.add('is-in'));
-}
-
-// ───────────────────────── opening sequence (home page) ─────────────────────────
-const intro = document.querySelector<HTMLElement>('[data-intro]');
-if (intro) {
-  if (!motion || getComputedStyle(intro).display === 'none') {
-    intro.remove();
-  } else {
-    try { sessionStorage.setItem('fse-intro', '1'); } catch { /* private mode: the intro simply plays again */ }
-    root.classList.add('intro-lock');
-    window.scrollTo(0, 0);
-    const unlock = () => root.classList.remove('intro-lock');
-    import('./intro')
-      .then(({ runIntro }) => runIntro(intro, { onReveal: unlock }))
-      .catch((err) => { console.error('intro failed', err); intro.remove(); unlock(); });
-  }
 }
 
 // Tell the failsafe in <head> that the script started correctly.

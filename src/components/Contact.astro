@@ -1,0 +1,31 @@
+---
+// "Talk to us": the one button of the app and the panel it opens (phone, email, address, hours).
+// The question box has no server behind it: it opens the visitor's own email app with the text filled in.
+import { site, isProduction } from '../config/site';
+const hours = site.hours.map((h) => `${h.days} ${h.time}`).join('. ');
+---
+<button type="button" class="lz" data-talk aria-expanded="false" aria-controls="talk">
+  <i></i><span class="w"><span>Talk to us</span><span aria-hidden="true">Close</span></span>
+  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.3 8h11.4M8.7 3l5 5-5 5" /></svg>
+</button>
+<div class="veil" data-talk-close hidden></div>
+<div class="sh" id="talk" role="dialog" aria-label="Talk to us" hidden>
+  <div class="pn" style="--i:0">
+    <a class="big" href={site.phoneHref}><span>{site.phone}</span><span aria-hidden="true">Call the shop</span></a>
+    <a class="big" href={`mailto:${site.emailService}`}><span>{site.emailService}</span><span aria-hidden="true">Write to us</span></a>
+  </div>
+  <form class="pn" style="--i:1" data-ask={site.emailService}>
+    <label for="car">What do you drive?</label>
+    <div class="fl">
+      <input id="car" name="car" type="text" autocomplete="off" placeholder="Car and what it needs" required />
+      <button type="submit" aria-label="Write an email with this text"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.3 8h11.4M8.7 3l5 5-5 5" /></svg></button>
+    </div>
+    <small>Opens your email app.</small>
+  </form>
+  <div class="pn dark" style="--i:2">
+    <p>{site.address.street}, {site.address.city}, {site.address.region} {site.address.postalCode}</p>
+    <p>{hours}</p>
+    <p class="fine">BAR license {site.barLicense}</p>
+    {!isProduction && <p class="fine">Draft preview. Current site: <a href={site.liveUrl}>fse-la.com</a></p>}
+  </div>
+</div>
