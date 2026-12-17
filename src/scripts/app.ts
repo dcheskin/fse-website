@@ -320,7 +320,7 @@ const begin = () => { im.classList.add('ready'); setTimeout(turnS, 300); };
 const intro = document.querySelector<HTMLElement>('[data-intro]');
 if (locked && intro) {
   try { sessionStorage.setItem('fse-intro', '1'); } catch { /* private mode: the opening simply plays again */ }
-  // The app waits underneath, zoomed out to the whole lap: that is the shape the ring turns into.
+  // The app waits underneath, zoomed out to the whole lap: the lap of the clip lands exactly there.
   zoom = zoomTo = 1;
   frame(0.016);
   const land = (hold: number) => {

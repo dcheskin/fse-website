@@ -12,6 +12,8 @@ Status: owner picked the "Zoom" concept on 2026-12-16 and asked for three pages 
 Other pages (service, specialists, journal, contact) still build at their old addresses, but the app does not link to them. Nothing was deleted, so no redirects are needed.
 
 ## Transition from the rotor to the page
+> Replaced on 2026-12-16 by specs/05-formula-opening.md.
+
 Ideas considered:
 1. **Ring becomes the track (built).** The glowing ring turns into the navigation itself, so the opening explains the site.
 2. Window only: the page opens inside the ring and the ring flies past the camera. Strong, but the rotor has no link with what follows. Its best part, the window, is used in 1.

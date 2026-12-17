@@ -1,24 +1,22 @@
-// The opening: rotor → window → track (spec: specs/04-track-app.md).
-//   0.0  the last frame of the clip; a drawn ring takes over from the filmed one
-//   0.1  the hub dissolves: the race car appears inside the glowing ring
-//   0.5  the window opens until the photo fills the screen, pushed by a wave of heat;
-//        at the same time the ring thins out, drops and bends into the track
-//   1.3  the track cools from the far side of the lap towards the start line; the last hot
-//        point stays as the red dot. The S in the corner draws itself and cools the same way
-//   2.1  the real map takes over (same shape, same place) and dives to the dot
-// One canvas draws all of it, so phones only composite a single layer.
-type Pt = [number, number];
+// The opening: rotor → wheel → formula car → track → page (spec: specs/05-formula-opening.md).
+// A pre-rendered clip tells the story; its last frames show the lap of the menu lying flat on black, with the
+// car standing on the start line as a red point. From there this script takes over on one canvas: it draws the
+// same lap in the same place, flies it down into the menu and uncovers the page from the top. Then the real map
+// takes over (same shape, same place) and dives to the dot.
+import { lap, type Pt } from '../lib/circuit';
 type Hooks = { lapOnScreen: () => Pt[]; land: (hold: number) => void };
 
-// The glowing ring in the last frame of the clip, as a share of the clip's width.
-const RING_R = 0.243, RING_W = 0.074;
-const LINE = 4.5, DOT = 8;
+// Where the lap lies in the last frames: pixels per lap unit and height of its centre, as shares of the frame
+// height (SV and CY in tools/tire-intro/anim.py). Widths in lap units: the filmed road, the filmed red point.
+const WIDE = { scale: 1.15 / 1080, y: 0.56, aspect: 16 / 9 }, TALL = { scale: 0.615 / 1440, y: 0.55, aspect: 9 / 16 };
+const CENTRE: Pt = [503, 209], ROAD = 10.45;
+const LINE = 4.5, DOT = 8;             // the same line and dot in the menu, in px
+const STILL = 0.28;                    // the last part of the clip stands still: take over there
 
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 const span = (t: number, a: number, b: number) => clamp((t - a) / (b - a));
 const inOut = (x: number) => (x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2);
-const out = (x: number) => 1 - (1 - x) ** 3;
-const inOutSoft = (x: number) => x * x * (3 - 2 * x);
+const soft = (x: number) => x * x * (3 - 2 * x);
 
 export function runOpening(intro: HTMLElement, { lapOnScreen, land }: Hooks): void {
   const html = document.documentElement;
@@ -26,23 +24,23 @@ export function runOpening(intro: HTMLElement, { lapOnScreen, land }: Hooks): vo
   const ctx = canvas.getContext('2d')!;
   const css = getComputedStyle(html);
   const rgb = (name: string) => { const h = css.getPropertyValue(name).trim(); const full = h.length === 4 ? h.replace(/[^#]/g, '$&$&') : h; return [1, 3, 5].map((i) => parseInt(full.slice(i, i + 2), 16)); };
-  const EMBER = rgb('--color-ember'), HEAT = rgb('--color-heat'), BRAND = rgb('--color-brand'), INK = rgb('--color-ink'), WHITE = [255, 255, 255];
+  const HEAT = rgb('--color-heat'), BRAND = rgb('--color-brand'), INK = rgb('--color-ink');
   const mix = (a: number[], b: number[], t: number) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
   const color = (c: number[], a = 1) => `rgb(${c[0]} ${c[1]} ${c[2]} / ${a})`;
-  /** 1 = yellow hot, then orange, then white line. */
-  const glow = (h: number) => (h > 0.55 ? mix(HEAT, EMBER, (h - 0.55) / 0.45) : mix(WHITE, HEAT, h / 0.55));
 
-  let W = 0, H = 0, side = 0, track: Pt[] = [], ring: Pt[] = [];
+  let W = 0, H = 0, menu = { x: 0, y: 0, s: 1 }, shot = { x: 0, y: 0, s: 1 };
   const measure = () => {
-    const dpr = Math.min(devicePixelRatio || 1, 1.5);
-    W = innerWidth; H = innerHeight; side = Math.min(W, H) * 1.25;
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
-    track = lapOnScreen();
-    // Same number of points round the ring, starting at the angle of the start line, so nothing twists.
-    const cx = track.reduce((s, p) => s + p[0], 0) / track.length, cy = track.reduce((s, p) => s + p[1], 0) / track.length;
-    const a0 = Math.atan2(track[0][1] - cy, track[0][0] - cx);
-    ring = track.map((_, i) => { const a = a0 + (i / track.length) * Math.PI * 2; return [W / 2 + Math.cos(a) * RING_R * side, H / 2 + Math.sin(a) * RING_R * side]; });
+    // the map of the page: scale and centre of the lap on this screen
+    const on = lapOnScreen(), far = lap.reduce((best, p, i) => (p[0] < lap[best][0] ? i : best), 0), right = lap.reduce((best, p, i) => (p[0] > lap[best][0] ? i : best), 0);
+    const s = (on[right][0] - on[far][0]) / (lap[right][0] - lap[far][0]);
+    menu = { s, x: on[0][0] + (CENTRE[0] - lap[0][0]) * s, y: on[0][1] + (CENTRE[1] - lap[0][1]) * s };
+    // the clip fills the screen like object-fit: cover
+    const f = W > H ? WIDE : TALL, h = Math.max(H, W / f.aspect);
+    shot = { s: f.scale * h, x: W / 2, y: H / 2 + (f.y - 0.5) * h };
   };
   measure();
   window.addEventListener('resize', measure);
@@ -50,66 +48,40 @@ export function runOpening(intro: HTMLElement, { lapOnScreen, land }: Hooks): vo
   let ignited = 0, film = false, finished = false, raf = 0;
 
   function draw(t: number) {
-    const n = track.length, R = RING_R * side, RW = RING_W * side;
-    const lead = film ? 0 : 0.45;                      // no clip: the ring first has to light up
-    const u = t - lead;
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = 'black';
-    ctx.fillRect(0, 0, W, H);
-    // the filmed ring stays until the drawn one, already thinning, has taken over
-    const filmOn = film ? 1 - inOutSoft(span(u, 0.46, 0.82)) : 0;
-    if (filmOn > 0) { ctx.globalAlpha = filmOn; ctx.drawImage(video, (W - side) / 2, (H - side) / 2, side, side); ctx.globalAlpha = 1; }
+    const lead = film ? 0 : 1.1;                       // no clip: the red point first drives the lap
+    const u = t - lead, drawn = film ? 1 : inOut(span(t, 0, lead));
+    const fly = inOut(span(u, 0.05, 1.05)), s = shot.s * (menu.s / shot.s) ** fly;
+    // the move follows the scale, so the lap travels in a straight line towards the menu
+    const k = Math.abs(menu.s - shot.s) < 1e-4 ? fly : (s - shot.s) / (menu.s - shot.s);
+    const cx = shot.x + (menu.x - shot.x) * k, cy = shot.y + (menu.y - shot.y) * k;
+    const at = (p: Pt): Pt => [cx + (p[0] - CENTRE[0]) * s, cy + (p[1] - CENTRE[1]) * s];
 
-    // the window: a soft-edged hole in the black
-    const peek = inOutSoft(span(u, 0.1, 0.6)), wide = inOut(span(u, 0.42, 1.5));
-    const hub = R - RW * 0.42, far = Math.hypot(W, H) / 2, r = hub + (far * 1.35 - hub) * wide, soft = RW * 0.3 + far * 0.2 * Math.sin(Math.PI * Math.min(1, wide * 1.1));
-    if (peek > 0) {
-      const g = ctx.createRadialGradient(W / 2, H / 2, Math.max(0, r - soft), W / 2, H / 2, r);
-      g.addColorStop(0, 'black'); g.addColorStop(1, 'transparent');
-      ctx.globalCompositeOperation = 'destination-out';
-      ctx.globalAlpha = peek; ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(W / 2, H / 2, r, 0, 7); ctx.fill();
-      ctx.globalAlpha = 1;
-    }
-    // heat pushed outwards by the opening window
-    const wave = Math.sin(Math.PI * span(u, 0.5, 1.35)) * 0.75;
-    if (wave > 0.01) {
-      const a = Math.max(0, r - soft * 1.1), b = r + soft * 0.35, g = ctx.createRadialGradient(W / 2, H / 2, a, W / 2, H / 2, b);
-      g.addColorStop(0, color(HEAT, 0)); g.addColorStop(0.45, color(HEAT, wave * 0.22)); g.addColorStop(0.75, color(HEAT, wave)); g.addColorStop(1, color(HEAT, 0));
-      ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.clearRect(0, 0, W, H);
+    // the black lifts: the page appears from the top down
+    const open = soft(span(u, 0.1, 1.1)), edge = H * (-0.65 + 1.7 * open);
+    if (open < 1) {
+      const g = ctx.createLinearGradient(0, edge, 0, edge + H * 0.65);
+      for (let j = 0; j <= 6; j++) g.addColorStop(j / 6, `rgb(0 0 0 / ${soft(j / 6)})`);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     }
 
-    // the ring, thinning, dropping and bending into the track, start line first
-    const on = film ? inOutSoft(span(u, 0.3, 0.62)) : span(t, 0, 0.4), bend = span(u, 0.5, 1.6), thin = inOut(span(u, 0.34, 1.25));
-    const d = (i: number) => Math.min(i, n - i) / (n / 2);
-    const pts = track.map((p, i): Pt => { const m = inOut(clamp(bend * 1.22 - d(i) * 0.22)), q = ring[i]; return [q[0] + (p[0] - q[0]) * m, q[1] + (p[1] - q[1]) * m]; });
-    const w = RW * (1 - 0.06 * Math.sin(Math.PI * span(u, 0.05, 0.4))) * (1 - thin) + LINE * thin;
-    const cool = span(u, 1.15, 2.0), heat = (i: number) => clamp((1 - cool) * 1.7 - d(i) * 0.7);
-    const path = (from: number, to: number) => { ctx.beginPath(); for (let i = from; i <= to; i++) { const p = pts[i % n]; if (i === from) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]); } };
-    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-    const warm = 1 - inOutSoft(span(u, 1.0, 1.9));
-    if (warm > 0) {
-      ctx.globalCompositeOperation = 'lighter';
-      path(0, n); ctx.closePath();
-      for (let j = 1; j <= 10; j++) { ctx.strokeStyle = color(HEAT, 0.055 * warm * on); ctx.lineWidth = w + (RW * 1.9 * (1 - thin) + 40 * thin) * (j / 10) ** 1.5; ctx.stroke(); }
-    }
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.lineWidth = w; ctx.globalAlpha = on;
-    if (cool <= 0) { path(0, n); ctx.closePath(); for (let j = 0; j < 5; j++) { ctx.strokeStyle = color(mix(HEAT, EMBER, j / 4)); ctx.lineWidth = w * (1 - j * 0.07 * (1 - thin)); ctx.stroke(); } }
-    else for (let i = 0; i < n; i += 5) { path(i, i + 5); ctx.strokeStyle = color(glow(heat(i + 2))); ctx.stroke(); }
-    ctx.globalAlpha = 1;
+    const n = lap.length, last = Math.round(n * drawn), width = ROAD * s + (LINE - ROAD * menu.s) * fly;
+    ctx.beginPath();
+    for (let i = 0; i <= last; i++) { const p = at(lap[i % n]); if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }
+    if (drawn >= 1) ctx.closePath();
+    ctx.lineJoin = ctx.lineCap = 'round';
+    const halo = 1 - soft(span(u, 0, 0.8));
+    if (halo > 0) for (let j = 1; j <= 5; j++) { ctx.strokeStyle = `rgb(255 255 255 / ${0.022 * halo})`; ctx.lineWidth = width + j * j * 2.2; ctx.stroke(); }
+    ctx.strokeStyle = 'white'; ctx.lineWidth = width; ctx.stroke();
 
-    // what stays hot: the red dot on the start line
-    const dot = out(span(u, 1.45, 1.95));
-    if (dot > 0) {
-      ctx.beginPath(); ctx.arc(pts[0][0], pts[0][1], (DOT + 10 * (1 - dot)) * Math.min(1, dot * 3), 0, 7);
-      ctx.fillStyle = color(mix(EMBER, BRAND, span(u, 1.55, 2.0))); ctx.fill();
-      ctx.lineWidth = 3 * dot; ctx.strokeStyle = color(INK, dot); ctx.stroke();
-    }
-    if (u > 0.42) html.classList.add('reveal');
-    if (u > 1.0) html.classList.add('mark');
-    return u >= 2.1;
+    const [x, y] = at(lap[last % n]), cool = soft(span(u, 0.2, 0.9)), r = DOT + (ROAD * shot.s - DOT) * 0.5 * (1 - fly);
+    if (cool < 1) for (let j = 1; j <= 5; j++) { ctx.beginPath(); ctx.arc(x, y, r + j * 5, 0, 7); ctx.fillStyle = color(mix(HEAT, BRAND, 0.6), 0.12 * (1 - cool)); ctx.fill(); }
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = color(mix(HEAT, BRAND, 0.45 + 0.55 * cool)); ctx.fill();
+    if (cool > 0) { ctx.lineWidth = 3 * cool; ctx.strokeStyle = color(INK, cool); ctx.stroke(); }
+
+    if (u > 0.05) html.classList.add('reveal');
+    if (u > 0.35) html.classList.add('mark');
+    return u >= 1.4;
   }
 
   function end(hold: number) {
@@ -150,7 +122,7 @@ export function runOpening(intro: HTMLElement, { lapOnScreen, land }: Hooks): vo
   let started = false;
   const watch = () => {
     if (ignited || finished) return;
-    if (video.duration && video.currentTime >= video.duration - 0.2) ignite(true); else requestAnimationFrame(watch);
+    if (video.duration && video.currentTime >= video.duration - STILL) ignite(true); else requestAnimationFrame(watch);
   };
   watch();
   video.addEventListener('ended', () => ignite(true));
