@@ -22,7 +22,7 @@ interface Props {
   /** Which page opens first. */
   stop: 'motorsport' | 'store' | 'social';
   title?: string;
-  /** Play the rotor opening (home page only). */
+  /** Play the opening clip (home page only). */
   intro?: boolean;
 }
 const { stop, intro = false } = Astro.props;
@@ -53,7 +53,7 @@ const external = { target: '_blank', rel: 'noopener' };
     <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
     <link rel="sitemap" href={url('/sitemap-index.xml')} />
     <script type="application/ld+json" set:html={JSON.stringify(localBusiness)} />
-    <!-- Before first paint: mark the page as scripted and decide whether the rotor opening plays (home page,
+    <!-- Before first paint: mark the page as scripted and decide whether the opening plays (home page,
          once per browser session, never with reduced motion; add ?intro to the address to see it again).
          Failsafe: if the scripts never start, fall back to the plain scrolling page after 6s. -->
     <script is:inline define:vars={{ intro }}>

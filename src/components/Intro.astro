@@ -1,10 +1,10 @@
 ---
-// Opening sequence (home page). A pre-rendered rotor clip (Blender, specs/02-rotor-intro.md) brakes and
-// glows; then everything is drawn on one canvas by src/scripts/opening.ts: the glowing ring becomes a
-// window onto the page, opens, and bends into the track at the bottom (specs/04-track-app.md).
+// Opening sequence (home page). A pre-rendered clip (Blender, tools/tire-intro, specs/05-formula-opening.md):
+// the rotor heats up, becomes the wheel of a formula car, and the camera lifts off until the whole lap is
+// visible. src/scripts/opening.ts then flies that lap into the menu at the bottom of the page.
 import { url } from '../lib/url';
 ---
-<div class="intro" data-intro data-src-lg={url('/media/intro-1080.mp4')} data-src-sm={url('/media/intro-720.mp4')}>
+<div class="intro" data-intro data-src={url('/media/opening-')}>
   <canvas class="intro-canvas" aria-hidden="true"></canvas>
   <video class="intro-video" muted playsinline preload="none" disablepictureinpicture tabindex="-1" aria-hidden="true"></video>
   <button type="button" class="intro-skip">Skip</button>
@@ -15,7 +15,9 @@ import { url } from '../lib/url';
     var el = document.querySelector('[data-intro]');
     if (!el || !document.documentElement.classList.contains('opening')) return;
     var v = el.querySelector('video');
-    v.src = window.matchMedia('(max-width: 720px)').matches ? el.dataset.srcSm : el.dataset.srcLg;
+    // wide or upright clip, in the sharpest format this browser can play (same picture, all under 2 MB)
+    var type = v.canPlayType('video/mp4; codecs="av01.0.09M.10"') === 'probably' ? 'av1' : v.canPlayType('video/mp4; codecs="hvc1.1.6.L123.B0"') === 'probably' ? 'hevc' : 'h264';
+    v.src = el.dataset.src + (window.innerWidth > window.innerHeight ? 'wide' : 'tall') + '.' + type + '.mp4';
     v.preload = 'auto';
     v.load();
   })();
