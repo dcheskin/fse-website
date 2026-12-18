@@ -296,27 +296,28 @@ function fromAddress(how: 'jump' | 'drive') {
 window.addEventListener('popstate', () => fromAddress('drive'));
 window.addEventListener('resize', () => { size(); wake(); });
 
-// ───────── the 3D S turns towards the pointer ─────────
-function turnS() {
-  const el = $('.s3d'), img = new Image();
-  img.onload = () => {
-    el.style.backgroundImage = `url(${img.src})`; el.classList.add('on'); $('.sv').classList.add('off');
-    if (still) return;
-    let x = 12, y = 6, tx = 12, ty = 6, r = 0;
-    const step = () => {
-      x += (tx - x) * 0.16; y += (ty - y) * 0.16;
-      el.style.backgroundPosition = `${(Math.round(x) / 24) * 100}% ${(Math.round(y) / 12) * 100}%`;
-      r = Math.abs(tx - x) + Math.abs(ty - y) > 0.05 ? requestAnimationFrame(step) : 0;
-    };
-    window.addEventListener('pointermove', (e) => { const b = el.getBoundingClientRect(); tx = clamp(12 + ((e.clientX - b.left - 44) / innerWidth) * 24, 0, 24); ty = clamp(6 + ((e.clientY - b.top - 28) / innerHeight) * 8, 0, 12); if (!r) r = requestAnimationFrame(step); });
+// ───────── the mark: the scan clip plays once, large, and settles into the still S; pointing at it plays it again ─────────
+function scanS() {
+  const box = $('.sb'), clip = box.querySelector<HTMLVideoElement>('[data-clip]');
+  if (still || !clip) return;
+  const rest = () => box.classList.remove('play');
+  const play = () => {
+    if (box.classList.contains('play')) return;
+    clip.querySelectorAll('source').forEach((s) => { if (!s.src) s.src = s.dataset.src!; });
+    if (!clip.readyState) clip.load();
+    clip.currentTime = 0;
+    clip.play().then(() => box.classList.add('play'), rest);
   };
-  img.src = el.dataset.src!;
+  clip.addEventListener('ended', rest);
+  clip.addEventListener('error', rest, true);
+  if (matchMedia('(hover: hover)').matches) box.addEventListener('pointerenter', play);
+  play();
 }
 
 // ───────── start ─────────
 size();
 document.fonts?.ready.then(() => { widths.clear(); wake(); });
-const begin = () => { im.classList.add('ready'); setTimeout(turnS, 300); };
+const begin = () => { im.classList.add('ready'); setTimeout(scanS, 300); };
 const intro = document.querySelector<HTMLElement>('[data-intro]');
 if (locked && intro) {
   try { sessionStorage.setItem('fse-intro', '1'); } catch { /* private mode: the opening simply plays again */ }
@@ -325,7 +326,7 @@ if (locked && intro) {
   frame(0.016);
   const land = (hold: number) => {
     locked = false;
-    html.classList.remove('opening', 'reveal', 'mark');
+    html.classList.remove('opening', 'reveal');
     frame(0.016);
     setTimeout(() => { zoomSpring = 34; zoomTo = 0; wake(); setTimeout(() => type(views.find((v) => v.classList.contains('on'))!), 180); begin(); }, hold);
   };
