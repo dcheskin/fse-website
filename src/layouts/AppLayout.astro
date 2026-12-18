@@ -16,7 +16,7 @@ import { url } from '../lib/url';
 import { lapPath, lap, stopsAt } from '../lib/circuit';
 import { photos, type PhotoKey } from '../data/photos';
 import { stops, areas } from '../data/app';
-import turn from '../assets/img/s-turn.webp';
+import mark from '../assets/img/s-mark.webp';
 
 interface Props {
   /** Which page opens first. */
@@ -138,17 +138,11 @@ const external = { target: '_blank', rel: 'noopener' };
       </nav>
 
       <a href={url('/')} class="sb" data-logo aria-label={`${site.name} home`} draggable="false">
-        <svg class="sv" viewBox="33 0.8 175.7 92.7" aria-hidden="true">
-          <defs>
-            <mask id="s-a" maskUnits="userSpaceOnUse" x="-20" y="-20" width="260" height="136"><path class="sdraw" d="M93.6 59.16 A24.68 24.68 0 0 1 93.6 9.8 L209.15 9.8" pathLength="100" /></mask>
-            <mask id="s-b" maskUnits="userSpaceOnUse" x="-20" y="-20" width="260" height="136"><path class="sdraw" d="M97.33 35.08 A24.68 24.68 0 0 1 97.33 84.44 L32.68 84.44" pathLength="100" /></mask>
-          </defs>
-          <g transform="matrix(1 0 -0.12 1 5.64 0)">
-            <path mask="url(#s-a)" d="M203.15 0.77 L93.6 0.77 A33.7 33.7 0 0 0 93.6 68.19 A9.02 9.02 0 0 0 93.6 50.13 A15.66 15.66 0 0 1 93.6 18.82 L199.12 18.82 Z" />
-            <path mask="url(#s-b)" d="M38.68 93.47 L97.33 93.47 A33.7 33.7 0 0 0 97.33 26.05 A9.02 9.02 0 0 0 97.33 44.1 A15.66 15.66 0 0 1 97.33 75.41 L38.61 75.41 Z" />
-          </g>
-        </svg>
-        <span class="s3d" data-src={turn.src}></span>
+        <Image class="sk" src={mark} alt="" width={64} height={64} densities={[1, 2, 3]} loading="eager" draggable="false" />
+        <video class="sc" muted playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1" data-clip>
+          <source data-src={url('/media/s-scan.av1.mp4')} type='video/mp4; codecs="av01.0.01M.08"' />
+          <source data-src={url('/media/s-scan.h264.mp4')} type="video/mp4" />
+        </video>
       </a>
       <Contact />
     </div>

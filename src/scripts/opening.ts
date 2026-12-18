@@ -80,7 +80,6 @@ export function runOpening(intro: HTMLElement, { lapOnScreen, land }: Hooks): vo
     if (cool > 0) { ctx.lineWidth = 3 * cool; ctx.strokeStyle = color(INK, cool); ctx.stroke(); }
 
     if (u > 0.05) html.classList.add('reveal');
-    if (u > 0.35) html.classList.add('mark');
     return u >= 1.4;
   }
 
