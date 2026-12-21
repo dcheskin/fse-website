@@ -33,12 +33,12 @@ Plays once per browser session, home page only; `?intro` replays it. Skip button
 Scroll, swipe, arrow keys, a tap on a name, dragging the names or dragging the dot. Each stop has its own address; browser Back works. Pointing at the track zooms out to the whole lap.
 
 ## Code
-`src/layouts/AppLayout.astro` (page), `src/data/app.ts` (content), `src/lib/circuit.ts` (track shape, invented, not a real circuit), `src/scripts/app.ts` (navigation), `src/scripts/opening.ts` (transition, one canvas), `src/styles/app.css`, `src/components/Contact.astro`, `Intro.astro`. GSAP was removed. Without JavaScript the three pages stack and scroll.
+`src/layouts/AppLayout.astro` (page), `src/data/app.ts` (content), `src/lib/circuit.ts` (track shape, invented, not a real circuit), `src/scripts/app.ts` (navigation), `src/scripts/opening.ts` (transition, one canvas), `src/styles/app.css`, `src/components/Purchase.astro`, `Intro.astro`. GSAP was removed. Without JavaScript the three pages stack and scroll.
 
 ## Agent-drafted copy, please check
 - Store: "Parts we fit in our own shop" and "Carbon-ceramic rotors developed in-house, plus wheels, exhaust and suspension."
 - Social: "Follow the cars through the shop" and "New builds, race days and parts, posted from our shop in Irvine."
-- Contact panel: "Talk to us", "What do you drive?", "Car and what it needs", "Opens your email app."
+- Purchase menu (2026-12-21, replaces the "Talk to us" contact panel): "Purchase", "Products", "Services", "Close".
 
 ## Open
 - Not tested on a real phone yet.

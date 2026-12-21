@@ -1,5 +1,5 @@
 // The dot background of the app. One canvas, one fixed grid of dots; each page has a "picture" (the circuit,
-// a brake rotor, the coast around the shop) and a dot lights up where its picture is bright. Because the grid
+// a brake rotor, the coast around the shop, a car) and a dot lights up where its picture is bright. Because the grid
 // never moves, zooming or turning a picture makes the dots flicker over it like a split-flap board.
 //
 // A picture is two small grey maps: "line" holds the distance to the nearest outline (track edges, coastline,
@@ -7,6 +7,7 @@
 // friction ring). Labels and dashed lines are ordinary page elements (AppLayout.astro) that this script keeps
 // in place over the dots.
 import { lap, lapPath } from '../lib/circuit';
+import { body, glass, seams, wheels } from '../lib/car';
 
 type Map8 = { d: Uint8Array; w: number; h: number; x: number; y: number; r: number };   // r = picture units per map point
 type Cam = { s: number; x: number; y: number };
@@ -45,7 +46,7 @@ function distance(mark: Uint8Array, w: number, h: number): Uint8Array {
   return Uint8Array.from(d, (v) => Math.min(255, v));
 }
 
-// ───────── the three pictures ─────────
+// ───────── the four pictures ─────────
 const ROAD = 30;                                   // width of the track, in lap units
 function circuit(): Pick<Scene, 'line' | 'tone'> {
   // outlines: both edges of the track and the start line
@@ -91,6 +92,33 @@ function rotor(): Pick<Scene, 'line' | 'tone'> {
   return { line: { d: distance(red(l), N, N), w: N, h: N, x: O, y: O, r: R }, tone: { d: red(t), w: N, h: N, x: O, y: O, r: R } };
 }
 
+function car(small: boolean): Pick<Scene, 'line' | 'tone'> {
+  const R = 0.5, X = -20, Y = -140, w = 1000, h = 320, k = 1 / R;
+  const [, t] = sheet(w, h), [, l] = sheet(w, h), shape = new Path2D(body), window = new Path2D(glass);
+  for (const c of [t, l]) { c.setTransform(k, 0, 0, k, -X * k, -Y * k); c.strokeStyle = '#fff'; c.lineWidth = 0.7; c.lineJoin = 'round'; }
+  // paint: light catches the upper surfaces and the sill, the flank between them stays darker
+  const shade = t.createLinearGradient(0, -120, 0, -10);
+  for (const [at, v] of [[0, 150], [0.28, 120], [0.42, 40], [0.62, 26], [0.74, 95], [1, 20]]) shade.addColorStop(at, `rgb(${v} ${v} ${v})`);
+  t.fillStyle = shade; t.fill(shape);
+  t.fillStyle = '#000'; t.fill(window); 
+  l.stroke(shape); l.stroke(window); (small ? seams.slice(0, 4) : seams).forEach((s) => l.stroke(new Path2D(s)));
+  const disc = (c: CanvasRenderingContext2D, x: number, y: number, r: number) => { c.beginPath(); c.arc(x, y, r, 0, 7); };
+  for (const { x, r } of wheels) {
+    // tyre dark, brake rotor behind five spokes (a phone has too few dots for spokes)
+    t.fillStyle = 'rgb(75 75 75)'; disc(t, x, -r, r - 9); t.fill();
+    t.fillStyle = '#000'; disc(t, x, -r, 6); t.fill();
+    disc(l, x, -r, r); l.stroke();
+    if (small) continue;
+    disc(l, x, -r, r - 7); l.stroke();
+    for (let a = 0; a < 5; a++) { const g = (a / 5) * Math.PI * 2 - Math.PI / 2; l.beginPath(); l.moveTo(x + Math.cos(g) * 4, -r + Math.sin(g) * 4); l.lineTo(x + Math.cos(g) * (r - 7), -r + Math.sin(g) * (r - 7)); l.stroke(); }
+  }
+  // the ground: a thin shadow
+  const ground = t.createLinearGradient(-10, 0, 470, 0);
+  for (const [at, v] of [[0, 0], [0.2, 120], [0.8, 120], [1, 0]]) ground.addColorStop(at, `rgb(${v} ${v} ${v})`);
+  t.fillStyle = ground; t.fillRect(-10, 1, 480, 7);
+  return { line: { d: distance(red(l), w, h), w, h, x: X, y: Y, r: R }, tone: { d: red(t), w, h, x: X, y: Y, r: R } };
+}
+
 /** The coast, from the baked height map (0 = sea). The coastline is traced at twice the size so it stays smooth. */
 function coastFrom(img: HTMLImageElement): Pick<Scene, 'line' | 'tone'> {
   const w = img.naturalWidth, h = img.naturalHeight, [, t] = sheet(w, h), [, b] = sheet(w * 2, h * 2);
@@ -124,6 +152,7 @@ export function createField(host: HTMLElement, stage: () => Box): Field {
   };
   add('track', { ...circuit(), view: (phone) => (phone ? [-12, -40, 1024, 500] : [-40, -40, 1080, 500]) });
   add('rotor', { ...rotor(), view: () => [-112, -112, 224, 224], spin: 0.09, fixed: (phone, w, h) => (phone ? { s: w * 0.0062, x: w * 0.6, y: h * 0.27 } : { s: h * 0.0036, x: Math.min(w * 0.47, w - 470 - h * 0.36), y: h * 0.31 }) });
+  add('car', { ...car(innerWidth < 700), view: (phone) => (phone ? [-8, -190, 476, 200] : [-8, -150, 476, 162]) });
   add('coast', { view: (phone) => (phone ? host.dataset.coastPhone! : host.dataset.coastWide!).split(',').map(Number) });
   const heights = new Image();
   heights.onload = () => { Object.assign(scenes.coast, coastFrom(heights)); wake(); };
@@ -234,14 +263,18 @@ export function createField(host: HTMLElement, stage: () => Box): Field {
     wake();
   }
 
-  // the dashed line on the circuit: bright from the start line to the area you point at
+  // the dashed line on the circuit: bright from the start line to the area you point at; on the car only the point lights up
   const hotLine = scenes.track.layer?.querySelector<SVGPathElement>('.hot'), pin = scenes.track.layer?.querySelector<HTMLElement>('.pin');
   function hot(id: string | null) {
     if (id === hotId) return;
     hotId = id;
-    const sc = scenes.track, at = sc.pins.find((p) => p.dataset.id === id);
-    sc.pins.forEach((p) => p.classList.toggle('hot', p === at));
-    sc.layer?.classList.toggle('has-hot', !!at);
+    let at: HTMLElement | undefined;
+    for (const s of [scenes.car, scenes.track]) {
+      at = s.pins.find((p) => p.dataset.id === id);
+      s.pins.forEach((p) => p.classList.toggle('hot', p === at));
+      s.layer?.classList.toggle('has-hot', !!at);
+    }
+    const sc = scenes.track;
     if (at && hotLine && pin) {
       const k = Number(at.dataset.at);
       hotLine.setAttribute('d', `M${lap.slice(0, k + 1).map((p) => `${p[0]} ${p[1]}`).join('L')}`);

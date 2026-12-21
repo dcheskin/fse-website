@@ -1,26 +1,28 @@
 ---
-// The app: one full-screen page with three stops (Motorsport, Store, Social) and the track at the
-// bottom as navigation. No photos: the background is a field of dots that draws the circuit, a brake rotor
-// or the coast around the shop (specs/06-dot-field.md). Every address renders the same page, opened at its own stop; the script then
-// drives between stops without reloading. Without JavaScript the three pages simply stack and scroll.
+// The app: one full-screen page with four stops (Motorsport, Store, Social, Services) and the track at the
+// bottom as navigation. No photos: the background is a field of dots that draws the circuit, a brake rotor,
+// the coast around the shop or a car (specs/06-dot-field.md). Every address renders the same page, opened at its own stop; the script then
+// drives between stops without reloading. Without JavaScript the four pages simply stack and scroll.
 // How it moves: specs/04-track-app.md.
 import '@fontsource/instrument-sans/400.css';
 import '@fontsource/instrument-sans/500.css';
 import '../styles/global.css';
 import '../styles/app.css';
 import Intro from '../components/Intro.astro';
-import Contact from '../components/Contact.astro';
+import Arrow from '../components/ArrowUp.astro';
+import Purchase from '../components/Purchase.astro';
 import { site, isProduction } from '../config/site';
 import { localBusiness } from '../lib/business';
 import { url } from '../lib/url';
 import { lapPath, lap, stopsAt } from '../lib/circuit';
 import heights from '../assets/img/socal-height.png';
-import { stops, areas } from '../data/app';
+import { stops, areas, stopIndex } from '../data/app';
+import { carPoints } from '../lib/car';
 import { waypoints, towns, shop, coastView, kmPerPoint } from '../data/field';
 
 interface Props {
   /** Which page opens first. */
-  stop: 'motorsport' | 'store' | 'social';
+  stop: 'motorsport' | 'store' | 'social' | 'services';
   title?: string;
   /** Play the opening clip (home page only). */
   intro?: boolean;
@@ -98,6 +100,12 @@ const external = { target: '_blank', rel: 'noopener' };
         <div class="sc" style={`--km:${(ring).toFixed(2)}`}><i></i><span>0</span><span>10 km</span></div>
       </div>
 
+      <div class="an" data-scene="car" aria-hidden="true">
+        {stops[stopIndex('services')].items.map((s, i) => (
+          <a class="pt t" href={url(s.href)} data-open={s.id} data-id={s.id} data-x={carPoints[i].x} data-y={carPoints[i].y} tabindex="-1" draggable="false"><i></i><span><b>{no(i)}</b>{s.name}</span></a>
+        ))}
+      </div>
+
       <main id="main" tabindex="-1">
         {stops.map((s, i) => {
           const H = i === at ? 'h1' : 'h2';
@@ -124,18 +132,19 @@ const external = { target: '_blank', rel: 'noopener' };
             </section>
           );
         })}
-        {areas.map((a, i) => (
-          <section class="view area" id={a.id} data-stop="0" data-view={a.id} data-scene="track" data-focus={[waypoints[i].x - 215, waypoints[i].y - 125, 430, 250].join(',')} data-title={`${a.name} | FSE LA Motorsport`} data-href={`${url('/motorsport')}#${a.id}`}>
+        {areas.map((a) => (
+          <section class="view area" id={a.id} data-stop={a.stop} data-view={a.id} data-scene={stops[a.stop].scene} data-focus={a.focus.join(',')} data-title={`${a.name} | FSE LA ${stops[a.stop].name}`} data-href={`${url(stops[a.stop].slug)}#${a.id}`}>
             <div class="tx">
               <div>
-                <a href={url('/motorsport')} class="back" data-back draggable="false">
-                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.7 8H2.3M7.3 3l-5 5 5 5" /></svg>Motorsport
+                <a href={url(stops[a.stop].slug)} class="back" data-back draggable="false">
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.7 8H2.3M7.3 3l-5 5 5 5" /></svg>{stops[a.stop].name}
                 </a>
                 <h2 class="ttl">{a.title}</h2>
               </div>
               <div class="side">
                 <p>{a.body}</p>
-                <ul class="il plain two">{a.items.map((t, n) => <li style={`--i:${n}`}>{t}</li>)}</ul>
+                <ul class="il plain two">{a.items.map((t, n) => <li style={`--i:${n}`}>{t.href ? <a href={url(t.href)} draggable="false">{t.name}</a> : t.name}</li>)}</ul>
+                {a.quote && <a href={url('/contact-us')} class="bx" draggable="false">Get a quote<Arrow /></a>}
               </div>
             </div>
           </section>
@@ -166,7 +175,7 @@ const external = { target: '_blank', rel: 'noopener' };
         </svg>
       </a>
       <p class="inf">{site.address.city}, {site.address.region}<i></i>{hours.days} {hours.time}</p>
-      <Contact />
+      <Purchase />
     </div>
     <script>
       import '../scripts/app.ts';

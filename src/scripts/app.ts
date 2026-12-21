@@ -21,11 +21,11 @@ const core = $<SVGPathElement>('.core'), fades = $$<SVGPathElement>('.fd'), stro
 const startLine = $<SVGPathElement>('.sf'), dots = $$<SVGCircleElement>('.sd'), car = $<SVGCircleElement>('.cr');
 
 let W = 0, H = 0, phone = false, gap = 150;
-const size = () => { W = root.clientWidth; H = root.clientHeight; phone = W < 700; gap = phone ? 112 : 150; widths.clear(); };
+const size = () => { W = root.clientWidth; H = root.clientHeight; phone = W < 700; gap = phone ? 122 : 150; widths.clear(); };
 const widths = new Map<HTMLElement, number>();
 
 let cur = Number(root.dataset.start);       // page shown now
-let open = '';                              // motorsport area shown now ('' = the page itself)
+let open = '';                              // area or service shown now ('' = the page itself)
 let target = cur, pos = cur, vel = 0;       // place on the lap, in pages (0 = Motorsport, 1 = Store…)
 let zoomTo = 0, zoom = 0, zoomVel = 0;      // 0 = piece of track, 1 = whole lap
 let zoomSpring = 150;
@@ -179,24 +179,26 @@ function under(x: number, y: number, win: number): [number, number] {
 }
 const pageAt = (k: number) => { let i = 0; while (i < N - 1 && marks[i + 1] <= k) i++; const a = i + (k - marks[i]) / (marks[i + 1] - marks[i]); return a + N * Math.round((target - a) / N); };
 
-// ───────── contact panel ─────────
-const talk = $<HTMLButtonElement>('[data-talk]'), veil = $('.veil'), sheet = $('.sh');
-const talking = () => talk.getAttribute('aria-expanded') === 'true';
+// ───────── purchase menu ─────────
+const buy = $<HTMLButtonElement>('[data-buy]'), veil = $('.veil'), sheet = $('.sh');
+const buying = () => buy.getAttribute('aria-expanded') === 'true';
 let closing = 0;
 function panel(on: boolean) {
-  if (on === talking()) return;
+  if (on === buying()) return;
   clearTimeout(closing);
-  talk.setAttribute('aria-expanded', String(on));
+  buy.setAttribute('aria-expanded', String(on));
   [veil, sheet].forEach((el) => el.classList.toggle('out', !on));
   if (on) veil.hidden = sheet.hidden = false;
   else closing = window.setTimeout(() => { veil.hidden = sheet.hidden = true; }, still ? 0 : 420);
 }
-talk.addEventListener('click', () => panel(!talking()));
+buy.addEventListener('click', () => panel(!buying()));
 veil.addEventListener('click', () => panel(false));
-$<HTMLFormElement>('[data-ask]').addEventListener('submit', (e) => {
+sheet.addEventListener('click', (e) => {
+  const a = (e.target as Element).closest<HTMLElement>('[data-stop-link]');
+  if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   e.preventDefault();
-  const form = e.currentTarget as HTMLFormElement, text = new FormData(form).get('car') as string;
-  location.href = `mailto:${form.dataset.ask}?subject=${encodeURIComponent('Request from the website')}&body=${encodeURIComponent(text)}`;
+  panel(false); buy.focus({ preventScroll: true });
+  go(Number(a.dataset.stopLink));
 });
 
 // ───────── input ─────────
@@ -252,8 +254,8 @@ root.addEventListener('click', (e) => {
   if (swallow) { e.preventDefault(); return; }       // the end of a drag is not a click
   if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   if (a.dataset.go) { e.preventDefault(); if (open && Number(a.dataset.go) === cur) show(cur, '', -1, 'push'); else go(Number(a.dataset.go)); }
-  else if (a.dataset.open) { e.preventDefault(); show(0, a.dataset.open, 1, 'push'); views.find((v) => v.dataset.view === open)?.querySelector<HTMLElement>('[data-back]')?.focus({ preventScroll: true }); }
-  else if (a.dataset.back !== undefined) { e.preventDefault(); show(0, '', -1, 'push'); }
+  else if (a.dataset.open) { e.preventDefault(); show(cur, a.dataset.open, 1, 'push'); views.find((v) => v.dataset.view === open)?.querySelector<HTMLElement>('[data-back]')?.focus({ preventScroll: true }); }
+  else if (a.dataset.back !== undefined) { e.preventDefault(); show(cur, '', -1, 'push'); }
   else if (a.dataset.logo !== undefined) { e.preventDefault(); if (open && cur === 0) show(0, '', -1, 'none'); go(0, 'none'); history.pushState(null, '', root.dataset.home!); document.title = root.dataset.homeTitle!; }
 });
 
@@ -261,7 +263,7 @@ let sum = 0, quiet = 0, lastWheel = 0;
 root.addEventListener('wheel', (e) => {
   if (e.ctrlKey) return;                              // pinch zoom on a trackpad
   e.preventDefault();
-  if (locked || talking()) return;
+  if (locked || buying()) return;
   const now = performance.now();
   if (now - lastWheel > 180) sum = 0;
   lastWheel = now;
@@ -272,8 +274,8 @@ root.addEventListener('wheel', (e) => {
 
 document.addEventListener('keydown', (e) => {
   if (locked) return;
-  if (e.key === 'Escape') { if (talking()) { panel(false); talk.focus(); } else if (open) show(0, '', -1, 'push'); return; }
-  if (talking() || e.metaKey || e.ctrlKey || e.altKey || (e.target as Element).closest('input')) return;
+  if (e.key === 'Escape') { if (buying()) { panel(false); buy.focus(); } else if (open) show(cur, '', -1, 'push'); return; }
+  if (buying() || e.metaKey || e.ctrlKey || e.altKey || (e.target as Element).closest('input')) return;
   const step = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 }[e.key];
   if (step) { e.preventDefault(); drive(Math.round(target) + step); }
 });
@@ -296,7 +298,7 @@ let spun: HTMLElement | null = null;
 function fromAddress(how: 'jump' | 'drive') {
   const path = location.pathname.replace(/\.html$/, '').replace(/\/$/, ''), hash = location.hash.slice(1);
   const area = views.find((v) => v.dataset.view && v.dataset.view === hash);
-  const i = area ? 0 : Math.max(0, names.findIndex((n) => new URL(n.href).pathname === path));
+  const i = area ? Number(area.dataset.stop) : Math.max(0, names.findIndex((n) => new URL(n.href).pathname === path));
   if (how === 'drive' && i !== cur) go(i, 'none');
   if (area || open) show(i, area ? hash : '', area ? 1 : -1, 'none');
 }
