@@ -1,4 +1,4 @@
-/* The app (Motorsport, Store, Social): a field of dots, tight capital headlines, hairlines, the track at the bottom.
+/* The app (Motorsport, Store, Social, Services): a field of dots, tight capital headlines, hairlines, the track at the bottom.
    Colours come from global.css. Everything under ".js" is the moving version; without it the three
    pages stack and scroll like a normal page. */
 .app-body { --ez: cubic-bezier(0.35, 0, 0, 1); --veil: 20 20 22; margin: 0; font-family: "Instrument Sans", system-ui, sans-serif; font-size: 1rem; line-height: 1.5; color: var(--color-paper); background: var(--color-panel); }
@@ -36,11 +36,12 @@
 .il.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
 .il.plain { font-size: 0.8125rem; letter-spacing: 0.02em; color: var(--color-mute); }
 .il.plain li { padding: 7px 0; line-height: 1.3; }
+.il.plain a { padding: 0; font-size: inherit; font-weight: 400; letter-spacing: inherit; text-transform: none; }
 .il.big a { align-items: baseline; gap: 12px; padding: 11px 0; font-size: 1.5rem; letter-spacing: -0.02em; line-height: 1.2; }
 .il small { font-size: 0.75rem; font-weight: 500; letter-spacing: 0.08em; color: var(--color-mute); }
 .inf { display: none; }
 .back { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-bottom: 6px; font-size: 0.75rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-mute); }
-.back svg, .lz svg, .fl svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.back svg, .up { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .back svg { transition: transform 0.4s var(--ez); }
 .nv { position: relative; display: flex; justify-content: center; gap: 24px; padding: 24px; }
 .nm { display: grid; place-items: center; min-height: 44px; padding: 0 12px; font-size: 0.75rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; }
@@ -51,40 +52,26 @@
 .sk path { stroke-dasharray: 1; stroke-dashoffset: 0; }
 @media (hover: hover) { .il:has(a:hover) a { opacity: 0.45; } .il a:hover { opacity: 1 !important; } .back:hover svg { transform: translateX(-5px); } }
 
-/* ── Talk to us ── */
-.lz { position: absolute; z-index: 30; right: 32px; top: 22px; display: none; align-items: center; gap: 12px; height: 44px; padding: 0 22px 0 18px; border-radius: 2px; background: var(--color-paper); color: var(--color-ink); font-size: 0.75rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; line-height: 1; white-space: nowrap; overflow: hidden; cursor: pointer; transition: color 0.45s var(--ez), transform 0.35s var(--ez), opacity 0.6s; }
-.js .lz { display: inline-flex; }
-.lz i { flex: none; width: 7px; height: 7px; border-radius: 9px; background: var(--color-brand); transition: transform 0.5s var(--ez); }
-.lz .w { position: relative; z-index: 1; display: block; height: 18px; line-height: 18px; overflow: hidden; transition: transform 0.45s var(--ez); }
-.lz .w span { display: block; transition: transform 0.45s var(--ez); }
-.lz svg { position: absolute; z-index: 1; right: 18px; top: 14px; transform: translateX(44px); transition: transform 0.45s var(--ez); }
-.lz[aria-expanded="true"] { color: white; }
-.lz[aria-expanded="true"] i { transform: translateX(52px) scale(48); }
-.lz[aria-expanded="true"] .w { transform: translateX(-20px); }
-.lz[aria-expanded="true"] .w span { transform: translateY(-18px); }
-.lz[aria-expanded="true"] svg { transform: rotate(135deg) !important; }
-@media (hover: hover) { .lz:hover { color: white; } .lz:hover i { transform: translateX(52px) scale(48); } .lz:hover .w { transform: translateX(-20px); } .lz:hover svg { transform: none; } }
-.lz:active { transform: scale(0.94); }
+/* ── Purchase ── */
+/* same size as the button on atlasmotion.com: 12px type in a 28px box at 1440, growing with the window */
+.lz { position: absolute; z-index: 30; right: 32px; top: 44px; translate: 0 -50%; display: none; place-items: center; padding: 0.6em; border: 1px solid var(--color-paper); background: var(--color-paper); color: var(--color-ink); font-size: clamp(0.75rem, 0.8333vw, 1rem); font-weight: 500; letter-spacing: -0.03em; line-height: 1; text-transform: uppercase; white-space: nowrap; cursor: pointer; transition: color 0.25s, background-color 0.25s, opacity 0.6s; }
+.js .lz { display: inline-grid; }
+.lz::after { content: ""; position: absolute; inset: -9px; }   /* 44px to tap */
+.lz span { grid-area: 1 / 1; }
+.lz .off, .lz[aria-expanded="true"] .on { visibility: hidden; }
+.lz[aria-expanded="true"] .off { visibility: inherit; }
+.lz[aria-expanded="true"] { background: var(--color-panel); color: var(--color-paper); }
+@media (hover: hover) { .lz:hover { background: var(--color-panel); color: var(--color-paper); } }
 .veil { position: fixed; inset: 0; z-index: 26; background: rgb(var(--veil) / 0.5); animation: a-in 0.4s both; }
-.sh { position: absolute; z-index: 28; right: 32px; top: 76px; width: 324px; display: flex; flex-direction: column; gap: 6px; color: var(--color-ink); }
-.pn { border-radius: 3px; padding: 22px; background: white; transform-origin: 100% 0; animation: a-panel 0.55s var(--ez) calc(var(--i) * 70ms) both; }
-.out .pn { animation: a-panel-out 0.34s var(--ez) calc((2 - var(--i)) * 40ms) both; }
 .veil.out { animation: a-out 0.4s both; }
-.pn .big { display: block; height: 44px; line-height: 44px; font-size: 1.5625rem; font-weight: 500; letter-spacing: -0.01em; overflow: hidden; }
-.pn .big span { display: block; transition: transform 0.42s var(--ez); }
-@media (hover: hover) { .pn .big:hover span { transform: translateY(-44px); } }
-.pn label { display: block; margin-bottom: 14px; font-size: 1.375rem; font-weight: 500; line-height: 1.2; }
-.pn small { display: block; margin-top: 10px; font-size: 0.875rem; color: #55585c; }
-.fl { display: flex; border-radius: 2px; background: #eff0f1; }
-.fl input { flex: 1; min-width: 0; height: 48px; padding: 0 14px; border-radius: 2px; font-size: 1rem; user-select: text; -webkit-user-select: text; }
-.fl input::placeholder { color: #63666a; }
-.fl button { display: grid; place-items: center; width: 48px; height: 48px; cursor: pointer; }
-.fl svg { transition: transform 0.4s var(--ez); }
-.fl button:hover svg { transform: translateX(4px); }
-.pn :focus-visible { outline-color: var(--color-brand); }
-.pn.dark { background: var(--color-ink); color: var(--color-paper); font-size: 0.9375rem; }
-.pn.dark .fine { margin-top: 8px; font-size: 0.8125rem; color: var(--color-mute); }
-.pn.dark a { text-decoration: underline; }
+.sh { position: absolute; z-index: 28; right: 32px; top: 66px; width: 180px; display: grid; gap: 6px; }
+.sh.out { animation: a-out 0.25s both; }
+.sh .bx { animation: a-drop 0.35s var(--ez) calc(var(--i) * 60ms) both; }
+/* square button with a hairline, like the ones on atlasmotion.com */
+.bx { display: flex; align-items: center; justify-content: space-between; gap: 20px; height: 44px; padding: 0 14px; border: 1px solid rgb(255 255 255 / 0.32); background: var(--color-panel); color: var(--color-paper); font-size: 0.8125rem; font-weight: 500; letter-spacing: -0.02em; line-height: 1; text-transform: uppercase; transition: color 0.25s, background-color 0.25s, border-color 0.25s; }
+.side .bx { width: 180px; margin-top: 18px; }
+.bx svg { transition: transform 0.35s var(--ez); }
+@media (hover: hover) { .bx:hover { border-color: var(--color-paper); background: var(--color-paper); color: var(--color-ink); } .bx:hover svg { transform: translate(2px, -2px); } }
 
 /* ── The moving version ── */
 .js .app-body { position: fixed; inset: 0; overflow: hidden; }
@@ -117,6 +104,11 @@
 .pt.b > span { left: 0; top: 12px; translate: -50% 0; }
 .pt b { margin-right: 7px; font-weight: 400; color: var(--color-dim); }
 .pt.hot i { scale: 0; }
+/* names on the car stand above it on a thin line */
+.an[data-scene="car"] .pt { --up: 40px; }
+.an[data-scene="car"] .pt > span { top: calc(-22px - var(--up)); }
+.an[data-scene="car"] .pt::before { content: ""; position: absolute; left: -0.5px; bottom: 8px; width: 1px; height: calc(var(--up) - 8px); background: rgb(255 255 255 / 0.4); }
+.an[data-scene="car"] .pt.hot i { scale: 1; background: var(--color-brand); }
 .pt.far { font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-mute); }
 .pt.far > span { top: -24px; }
 .an.near .pt:not(.hot, .pin) { opacity: 0; pointer-events: none; }
@@ -125,7 +117,7 @@
 .pin svg { position: absolute; left: -13px; top: -35px; width: 26px; height: 36px; }
 .pin path { fill: var(--color-paper); stroke: var(--color-panel); stroke-width: 1.5; }
 .pin circle { fill: var(--color-brand); }
-.pt.t.hot > span { translate: -50% -34px; }
+.an[data-scene="track"] .pt.t.hot > span { translate: -50% -34px; }
 .pin.shop > span { left: 20px; top: -34px; font-size: 0.9375rem; }
 .pin.shop small { display: block; margin-top: -3px; font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-mute); }
 .lg, .sc { position: absolute; top: 112px; font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.08em; line-height: 1; text-transform: uppercase; color: var(--color-mute); }
@@ -169,8 +161,7 @@
 @keyframes a-blur { from { opacity: 0; filter: blur(14px); } to { opacity: 1; filter: none; } }
 @keyframes a-in { from { opacity: 0; } }
 @keyframes a-out { to { opacity: 0; } }
-@keyframes a-panel { from { opacity: 0; transform: translateY(80px) rotate(3.5deg); } to { opacity: 1; transform: none; } }
-@keyframes a-panel-out { to { opacity: 0; transform: translateY(60px) rotate(3.5deg); } }
+@keyframes a-drop { from { opacity: 0; transform: translateY(-8px); } }
 
 /* ── Opening (home page, once per visit). Drawn in src/scripts/opening.ts ── */
 .intro { position: fixed; inset: 0; z-index: 80; display: none; background: black; }
@@ -201,15 +192,20 @@
   .il, .il.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
   .il a { align-items: center; min-height: 44px; padding: 0; line-height: 1.2; }
   .il.big { display: block; }
-  .il.big a { min-height: 50px; padding: 0; font-size: 1.375rem; }
+  .an[data-scene="car"] .pt { --up: 34px; }
+  .an[data-scene="car"] .pt:last-child { --up: 62px; }
+  .an[data-scene="car"].near .pt:last-child { --up: 34px; }
+  .an[data-scene="car"] .pt:nth-of-type(2) > span { translate: -78% 0; }
+  .il.big a { align-items: center; min-height: 50px; padding: 0; font-size: 1.375rem; }
   .il.plain { font-size: 0.75rem; }
   .il.plain li { padding: 6px 0; }
   .js .view { bottom: 206px; padding: 0 20px; }
   .view { padding-inline: 20px; }
   .js .nv { bottom: 16px; }
   .sb { left: 20px; top: 24px; width: 56px; height: 26px; }
-  .lz { right: 20px; top: 16px; }
-  .sh { right: 12px; left: 12px; top: 70px; width: auto; }
+  .lz { right: 20px; top: 37px; }
+  .sh { right: 20px; top: 60px; }
+  .side .bx { margin-top: 12px; }
   .an[data-scene="track"] .pt:not(.hot) > span { display: none; }
   .pt { font-size: 0.75rem; }
   .lg, .sc { top: 88px; }
@@ -218,6 +214,7 @@
 }
 /* short windows: less text rather than overlapping text */
 @media (max-height: 760px) { .ttl { font-size: clamp(2rem, 4.6vw, 3.75rem); } .area .ttl { font-size: clamp(1.75rem, 3.4vw, 2.875rem); } .js .area .il.plain { display: none; } }
+@media (max-width: 700px) and (max-height: 760px) { #services .side p, .an[data-scene="car"] .pt:not(.hot) > span, .an[data-scene="car"] .pt:not(.hot)::before { display: none; } }
 @media (max-height: 620px) { .js .view:not(.area) .side p { display: none; } .js .view { bottom: 170px; } }
 @media (max-height: 480px) { .js .view .il { display: none; } .js .view { bottom: 150px; } }
 @media (prefers-reduced-motion: reduce) { .app *, .app *::before, .app *::after { animation-delay: 0ms !important; } .c { opacity: 1; } .c::after { display: none; } }
