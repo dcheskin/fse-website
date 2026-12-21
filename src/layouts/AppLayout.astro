@@ -1,21 +1,22 @@
 ---
 // The app: one full-screen page with three stops (Motorsport, Store, Social) and the track at the
-// bottom as navigation. Every address renders the same page, opened at its own stop; the script then
+// bottom as navigation. No photos: the background is a field of dots that draws the circuit, a brake rotor
+// or the coast around the shop (specs/06-dot-field.md). Every address renders the same page, opened at its own stop; the script then
 // drives between stops without reloading. Without JavaScript the three pages simply stack and scroll.
 // How it moves: specs/04-track-app.md.
 import '@fontsource/instrument-sans/400.css';
 import '@fontsource/instrument-sans/500.css';
 import '../styles/global.css';
 import '../styles/app.css';
-import { Image } from 'astro:assets';
 import Intro from '../components/Intro.astro';
 import Contact from '../components/Contact.astro';
 import { site, isProduction } from '../config/site';
 import { localBusiness } from '../lib/business';
 import { url } from '../lib/url';
 import { lapPath, lap, stopsAt } from '../lib/circuit';
-import { photos, type PhotoKey } from '../data/photos';
+import heights from '../assets/img/socal-height.png';
 import { stops, areas } from '../data/app';
+import { waypoints, towns, shop, coastView, kmPerPoint } from '../data/field';
 
 interface Props {
   /** Which page opens first. */
@@ -29,8 +30,9 @@ const at = stops.findIndex((s) => s.id === stop);
 const current = stops[at];
 const title = Astro.props.title ?? current.docTitle;
 const canonical = intro ? new URL(url('/'), Astro.site).href.replace(/\/?$/, '/') : new URL(url(current.slug), Astro.site).href;
-const used = [...new Set([current.photo, ...stops.flatMap((s) => [s.photo, ...s.items.map((i) => i.photo)]), ...areas.map((a) => a.photo)])] as PhotoKey[];
-const focus: Partial<Record<PhotoKey, string>> = { track: '40% 50%', gt3: '50% 60%', gt3Cup: '55% 62%', caliper: '60% 50%' };
+const no = (n: number) => String(n + 1).padStart(2, '0');
+const hours = site.hours[0];
+const ring = 10 / kmPerPoint;   // 10 km around the shop, in points of the height map
 const external = { target: '_blank', rel: 'noopener' };
 ---
 <!doctype html>
@@ -42,7 +44,7 @@ const external = { target: '_blank', rel: 'noopener' };
     <meta name="description" content={intro ? site.description : current.description} />
     <link rel="canonical" href={canonical} />
     {!isProduction && <meta name="robots" content="noindex, nofollow" />}
-    <meta name="theme-color" content="#0a0a0b" />
+    <meta name="theme-color" content="#141416" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={title} />
@@ -72,28 +74,47 @@ const external = { target: '_blank', rel: 'noopener' };
     <a href="#main" class="app-jump">Skip to content</a>
     {intro && <Intro />}
     <div class="app" data-app data-start={at} data-home={url('/')} data-home-title={intro ? title : `${site.name} | Exotic Car Service & Repair in Irvine, CA`}>
-      <div class="im" aria-hidden="true">
-        {used.map((key, i) => (
-          <Image src={photos[key].src} alt="" widths={[828, 1440, 2000]} sizes="max(100vw, 150vh)" data-photo={key} draggable="false"
-            loading={i ? 'lazy' : 'eager'} fetchpriority={i ? 'low' : 'high'} class:list={{ on: i === 0 }} style={focus[key] && `object-position:${focus[key]}`} />
-        ))}
-      </div>
+      <div class="fd" aria-hidden="true" data-field data-heights={heights.src} data-coast-wide={coastView.wide.join(',')} data-coast-phone={coastView.phone.join(',')}><canvas></canvas></div>
       <div class="shade"></div>
+      <div class="gd" aria-hidden="true"></div>
+
+      <!-- Drawn over the dots: dashed lines, points and names. Decoration only; the same links are in the lists below. -->
+      <div class="an" data-scene="track" aria-hidden="true">
+        <svg><g class="cam"><path class="rl" d={lapPath} /><path class="rl hot" d="M0 0" /></g></svg>
+        {waypoints.map((w, i) => (
+          <a class:list={['pt', w.side]} href={`${url('/motorsport')}#${w.id}`} data-open={w.id} data-id={w.id} data-at={w.at} data-x={w.x} data-y={w.y} tabindex="-1" draggable="false"><i></i><span><b>{no(i)}</b>{w.name}</span></a>
+        ))}
+        <span class="pt pin" data-x={lap[0][0]} data-y={lap[0][1]}><svg viewBox="0 0 26 36"><path d="M13 35S2 21.5 2 13a11 11 0 1 1 22 0c0 8.500-11 22-11 22z" /><circle cx="13" cy="13" r="4" /></svg></span>
+      </div>
+      <div class="an" data-scene="rotor" aria-hidden="true">
+        <svg><g class="cam"><circle class="rl" r="109" /><circle class="rl tk" r="117" /></g></svg>
+      </div>
+      <div class="an" data-scene="coast" aria-hidden="true">
+        <svg><g class="cam"><circle class="rl" cx={shop[0]} cy={shop[1]} r={ring} /></g></svg>
+        {towns.map((t) => <span class:list={['pt', t.side, { w: t.wide }]} data-x={t.x} data-y={t.y}><i></i><span>{t.name}</span></span>)}
+        <span class="pt t far" data-x={shop[0]} data-y={shop[1] - ring}><span>10 km</span></span>
+        <span class="pt pin shop" data-x={shop[0]} data-y={shop[1]}><svg viewBox="0 0 26 36"><path d="M13 35S2 21.5 2 13a11 11 0 1 1 22 0c0 8.500-11 22-11 22z" /><circle cx="13" cy="13" r="4" /></svg><span>{site.name}<small>{site.address.city}</small></span></span>
+        <div class="lg"><svg viewBox="0 0 14 22"><path d="M7 1l5.500 19L7 16l-5.500 4z" /></svg>N</div>
+        <div class="sc" style={`--km:${(ring).toFixed(2)}`}><i></i><span>0</span><span>10 km</span></div>
+      </div>
 
       <main id="main" tabindex="-1">
         {stops.map((s, i) => {
           const H = i === at ? 'h1' : 'h2';
           return (
-            <section class:list={['view', { on: i === at }]} id={s.id} data-stop={i} data-view="" data-photo={s.photo} data-title={s.docTitle} data-href={url(s.slug)}>
+            <section class:list={['view', { on: i === at }]} id={s.id} data-stop={i} data-view="" data-scene={s.scene} data-title={s.docTitle} data-href={url(s.slug)}>
               <div class="tx">
-                <H class="ttl">{s.title}</H>
+                <div>
+                  <p class="ey"><i></i>{no(i)} / {no(stops.length - 1)}<span>{s.name}</span></p>
+                  <H class="ttl">{s.title}</H>
+                </div>
                 <div class="side">
                   <p>{s.text}</p>
-                  <ul class:list={['il', { big: s.big, two: s.items.length > 6 }]}>
+                  <ul class:list={['il', { big: s.big, two: s.items.length > 5 }]}>
                     {s.items.map((it, n) => (
                       <li style={`--i:${n}`}>
-                        <a href={url(it.href)} data-photo={it.photo} data-open={it.external ? undefined : it.href.split('#')[1]} draggable="false" {...(it.external ? external : {})}>
-                          {it.name}{it.note && <small>{it.note}</small>}
+                        <a href={url(it.href)} data-open={it.id} draggable="false" {...(it.external ? external : {})}>
+                          {!s.big && <b>{no(n)}</b>}{it.name}{it.note && <small>{it.note}</small>}
                         </a>
                       </li>
                     ))}
@@ -103,8 +124,8 @@ const external = { target: '_blank', rel: 'noopener' };
             </section>
           );
         })}
-        {areas.map((a) => (
-          <section class="view area" id={a.id} data-stop="0" data-view={a.id} data-photo={a.photo} data-title={`${a.name} | FSE LA Motorsport`} data-href={`${url('/motorsport')}#${a.id}`}>
+        {areas.map((a, i) => (
+          <section class="view area" id={a.id} data-stop="0" data-view={a.id} data-scene="track" data-focus={[waypoints[i].x - 215, waypoints[i].y - 125, 430, 250].join(',')} data-title={`${a.name} | FSE LA Motorsport`} data-href={`${url('/motorsport')}#${a.id}`}>
             <div class="tx">
               <div>
                 <a href={url('/motorsport')} class="back" data-back draggable="false">
@@ -144,6 +165,7 @@ const external = { target: '_blank', rel: 'noopener' };
           <path pathLength="1" style="--d:4" d="M144 7.5H196" /><path pathLength="1" style="--d:5" d="M196 48H144" /><path pathLength="1" style="--d:6" d="M144 88.5H196" />
         </svg>
       </a>
+      <p class="inf">{site.address.city}, {site.address.region}<i></i>{hours.days} {hours.time}</p>
       <Contact />
     </div>
     <script>

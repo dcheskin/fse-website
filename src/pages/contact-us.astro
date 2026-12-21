@@ -3,11 +3,9 @@
 // The online quote form is NOT here yet: GitHub Pages can't send email. It gets wired
 // (Cloudflare Worker + Turnstile spam check + Resend email) before launch — see specs/.
 // Until then the quote panel offers the three direct ways to reach the shop.
-import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Arrow from '../components/Arrow.astro';
 import { site } from '../config/site';
-import { photos } from '../data/photos';
 const { street, city, region, postalCode } = site.address;
 const mapQuery = encodeURIComponent(`${site.name}, ${street}, ${city}, ${region} ${postalCode}`);
 const mapHref = `https://www.google.com/maps/search/?api=1&query=${mapQuery}`;
@@ -39,7 +37,7 @@ const mapHref = `https://www.google.com/maps/search/?api=1&query=${mapQuery}`;
         </div>
         <a href={mapHref} class="group block">
           <span class="media aspect-[2/1]">
-            <Image src={photos.garage.src} alt={photos.garage.alt} widths={[640, 1080]} sizes="(min-width: 1024px) 45vw, 100vw" class="tile-img" />
+            <span class="dots"></span>
           </span>
           <span class="arrow-link mt-2">Open in Google Maps <Arrow /></span>
         </a>

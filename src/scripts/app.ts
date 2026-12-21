@@ -2,6 +2,7 @@
 // next page. At rest you see only the piece of track around you; point at it (or drag it) and the view zooms
 // out to the whole lap. Physics: two springs, one for the position on the lap, one for the zoom.
 import { lap, stopsAt, STEPS, lapPath } from '../lib/circuit';
+import { createField } from './field';
 
 const html = document.documentElement;
 const root = document.querySelector<HTMLElement>('[data-app]')!;
@@ -14,7 +15,7 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const N = stopsAt.length;
 const marks = [...stopsAt, STEPS];
 const wrap = (i: number) => ((i % N) + N) % N;
-const im = $('.im'), imgs = $$<HTMLImageElement>('.im img'), views = $$('.view'), names = $$<HTMLAnchorElement>('.nm');
+const views = $$('.view'), names = $$<HTMLAnchorElement>('.nm');
 const main = $('main'), mapWindow = $('.mw'), map = $<SVGSVGElement>('.mv'), dark = $('.dk');
 const core = $<SVGPathElement>('.core'), fades = $$<SVGPathElement>('.fd'), strokes = $$<SVGPathElement>('.rd'), tail = $<SVGPathElement>('.tl');
 const startLine = $<SVGPathElement>('.sf'), dots = $$<SVGCircleElement>('.sd'), car = $<SVGCircleElement>('.cr');
@@ -32,20 +33,21 @@ let hover = -1, locked = html.classList.contains('opening');
 let camX: number | undefined, camY = 0;
 const grow = dots.map(() => 0);
 
-// ───────── photos ─────────
-let shown = imgs.find((m) => m.classList.contains('on'))!, top = 1;
-function photo(key: string, dir: number) {
-  const next = imgs.find((m) => m.dataset.photo === key);
-  if (!next || next === shown) return;
-  const prev = shown;
-  shown = next;
-  if (++top > 800) { top = 2; imgs.forEach((m) => { m.style.zIndex = m === prev ? '1' : '0'; }); }
-  next.style.zIndex = String(top);
-  next.classList.add('on');
-  if (still) return;
-  const how = { duration: 950, easing: 'cubic-bezier(.6,0,.1,1)' };
-  next.animate([{ clipPath: dir > 0 ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)', transform: `translateX(${dir * 9}%) scale(1.12)` }, { clipPath: 'inset(0)', transform: 'none' }], how);
-  prev.animate([{ transform: 'none' }, { transform: `translateX(${dir * -7}%) scale(1.04)` }], how);
+// ───────── background of dots ─────────
+// The picture is fitted into the free space between the top bar and the text of the page on show.
+let shownView: HTMLElement | undefined;
+const field = createField($('.fd'), () => {
+  // (an area page on a wide screen keeps its long text on the right, so there the picture gets the left part)
+  const view = shownView ?? views[cur], wide = view.classList.contains('area') && !phone;
+  const text = view.querySelector(wide ? '.tx > div' : '.tx')!.getBoundingClientRect(), top = phone ? 84 : 112, side = phone ? 10 : 56;
+  root.style.setProperty('--tx', `${Math.round(text.top)}px`);
+  return { x: side, y: top, w: W - side * 2 - (wide ? 500 : 0), h: Math.max(130, text.top - (phone ? 30 : 48) - top) };
+});
+function backdrop(view: HTMLElement, dir: number) {
+  shownView = view;
+  field.go(view.dataset.scene!, dir);
+  field.focus(view.dataset.focus ? view.dataset.focus.split(',').map(Number) : null);
+  field.hot(view.dataset.view || null);
 }
 
 // ───────── headline ─────────
@@ -80,7 +82,7 @@ function show(stop: number, area: string, dir: number, how: Url) {
   const changed = !view.classList.contains('on');
   cur = stop; open = area;
   names.forEach((n, i) => (i === stop ? n.setAttribute('aria-current', 'page') : n.removeAttribute('aria-current')));
-  if (changed) { views.forEach((v) => v.classList.toggle('on', v === view)); type(view); photo(view.dataset.photo!, dir); document.title = view.dataset.title!; }
+  if (changed) { views.forEach((v) => v.classList.toggle('on', v === view)); type(view); backdrop(view, dir); document.title = view.dataset.title!; }
   if (how !== 'none') history[how === 'push' ? 'pushState' : 'replaceState'](null, '', view.dataset.href!);
 }
 /** Drive to a place on the lap. `live` = still dragging. */
@@ -282,9 +284,14 @@ root.addEventListener('focusin', (e) => {
 });
 root.addEventListener('pointerover', (e) => {
   if (locked || e.pointerType === 'touch') return;
-  const a = (e.target as Element).closest<HTMLElement>('.il a');
-  if (a) photo(a.dataset.photo!, 1);
+  // pointing at an area (in the list or on the circuit) marks it on the circuit; pointing at a part spins the rotor
+  const a = (e.target as Element).closest<HTMLElement>('.il a, a.pt');
+  if (open) return;
+  if (a?.dataset.open) field.hot(a.dataset.open); else if (!a) field.hot(null);
+  if (a && !a.dataset.open && a !== spun) field.kick();
+  spun = a;
 });
+let spun: HTMLElement | null = null;
 
 function fromAddress(how: 'jump' | 'drive') {
   const path = location.pathname.replace(/\.html$/, '').replace(/\/$/, ''), hash = location.hash.slice(1);
@@ -294,7 +301,7 @@ function fromAddress(how: 'jump' | 'drive') {
   if (area || open) show(i, area ? hash : '', area ? 1 : -1, 'none');
 }
 window.addEventListener('popstate', () => fromAddress('drive'));
-window.addEventListener('resize', () => { size(); wake(); });
+window.addEventListener('resize', () => { size(); field.resize(); wake(); });
 
 // ───────── the mark: the lines of "FSE" draw themselves once the page is up, and again when pointed at; near the pointer the mark leans toward it ─────────
 function scanS() {
@@ -314,8 +321,10 @@ function scanS() {
 
 // ───────── start ─────────
 size();
-document.fonts?.ready.then(() => { widths.clear(); wake(); });
-const begin = () => { im.classList.add('ready'); setTimeout(scanS, 300); };
+field.resize();
+backdrop(views.find((v) => v.classList.contains('on'))!, 1);
+document.fonts?.ready.then(() => { widths.clear(); field.resize(); wake(); });
+const begin = () => { setTimeout(scanS, 300); };
 const intro = document.querySelector<HTMLElement>('[data-intro]');
 if (locked && intro) {
   try { sessionStorage.setItem('fse-intro', '1'); } catch { /* private mode: the opening simply plays again */ }

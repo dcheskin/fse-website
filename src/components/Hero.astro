@@ -1,12 +1,11 @@
 ---
-// Full-width photo at the top of a page, with the headline bottom left. The header floats over it.
-import { Image } from 'astro:assets';
+// Top of a page: the headline bottom left over a field of dots (photos are off for now, 2026-12-21). The header floats over it.
 import type { Photo } from '../data/photos';
 interface Props { photo: Photo; eyebrow: string; title: string | string[]; sub?: string; tall?: boolean }
-const { photo, eyebrow, title, sub, tall = false } = Astro.props;
+const { eyebrow, title, sub, tall = false } = Astro.props;
 ---
 <section class:list={['hero pad-x relative flex flex-col justify-end pt-40 pb-12', tall ? 'min-h-[min(58rem,100svh)]' : 'min-h-[min(44rem,92svh)]']}>
-  <Image src={photo.src} alt={photo.alt} widths={[640, 1080, 1600]} sizes="100vw" loading="eager" fetchpriority="high" class="absolute inset-0 h-full w-full object-cover" />
+  <span class="dots"></span>
   <div class="hero-shade absolute inset-0"></div>
   <div class="wrap relative flex flex-col gap-5">
     <p class="eyebrow">{eyebrow}</p>
