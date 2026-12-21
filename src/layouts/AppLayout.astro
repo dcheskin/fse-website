@@ -16,7 +16,6 @@ import { url } from '../lib/url';
 import { lapPath, lap, stopsAt } from '../lib/circuit';
 import { photos, type PhotoKey } from '../data/photos';
 import { stops, areas } from '../data/app';
-import mark from '../assets/img/s-mark.webp';
 
 interface Props {
   /** Which page opens first. */
@@ -138,11 +137,12 @@ const external = { target: '_blank', rel: 'noopener' };
       </nav>
 
       <a href={url('/')} class="sb" data-logo aria-label={`${site.name} home`} draggable="false">
-        <Image class="sk" src={mark} alt="" width={64} height={64} densities={[1, 2, 3]} loading="eager" draggable="false" />
-        <video class="sc" muted playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1" data-clip>
-          <source data-src={url('/media/s-scan.av1.mp4')} type='video/mp4; codecs="av01.0.01M.08"' />
-          <source data-src={url('/media/s-scan.h264.mp4')} type="video/mp4" />
-        </video>
+        <!-- "FSE" as single thin strokes, so each line can draw itself: pairs of lines start apart and meet. --d is the delay step. -->
+        <svg class="sk" viewBox="-4 0 208 96" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="7">
+          <path pathLength="1" d="M3.5 92V4" /><path pathLength="1" style="--d:1" d="M56 7.5H0" /><path pathLength="1" style="--d:3" d="M7 48H50" />
+          <path pathLength="1" style="--d:2" d="M121.6 14.4C116 9.5 110 7.2 102.8 7.2C90 7.2 81 15 81 26C81 36 88 40.5 100 45.5" /><path pathLength="1" style="--d:2" d="M75.2 77.8C81.5 85 89.5 89.7 99.2 89.7C113 89.7 123.9 81 123.9 68C123.9 55 113 50.5 100 45.5" />
+          <path pathLength="1" style="--d:4" d="M144 7.5H196" /><path pathLength="1" style="--d:5" d="M196 48H144" /><path pathLength="1" style="--d:6" d="M144 88.5H196" />
+        </svg>
       </a>
       <Contact />
     </div>

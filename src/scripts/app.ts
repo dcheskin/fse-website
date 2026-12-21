@@ -296,21 +296,19 @@ function fromAddress(how: 'jump' | 'drive') {
 window.addEventListener('popstate', () => fromAddress('drive'));
 window.addEventListener('resize', () => { size(); wake(); });
 
-// ───────── the mark: the scan clip plays once, large, and settles into the still S; pointing at it plays it again ─────────
+// ───────── the mark: the lines of "FSE" draw themselves once the page is up, and again when pointed at; near the pointer the mark leans toward it ─────────
 function scanS() {
-  const box = $('.sb'), clip = box.querySelector<HTMLVideoElement>('[data-clip]');
-  if (still || !clip) return;
-  const rest = () => box.classList.remove('play');
-  const play = () => {
-    if (box.classList.contains('play')) return;
-    clip.querySelectorAll('source').forEach((s) => { if (!s.src) s.src = s.dataset.src!; });
-    if (!clip.readyState) clip.load();
-    clip.currentTime = 0;
-    clip.play().then(() => box.classList.add('play'), rest);
-  };
-  clip.addEventListener('ended', rest);
-  clip.addEventListener('error', rest, true);
-  if (matchMedia('(hover: hover)').matches) box.addEventListener('pointerenter', play);
+  const box = $('.sb');
+  box.classList.add('on');
+  if (still) return;
+  const play = () => { box.classList.remove('draw'); void box.offsetWidth; box.classList.add('draw'); };
+  if (matchMedia('(hover: hover)').matches) {
+    box.addEventListener('pointerenter', play);
+    addEventListener('pointermove', (e) => {
+      const r = box.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), near = Math.hypot(dx, dy) < 140;
+      box.style.setProperty('--mx', near ? `${(dx * 0.12).toFixed(1)}px` : '0px'); box.style.setProperty('--my', near ? `${(dy * 0.12).toFixed(1)}px` : '0px');
+    }, { passive: true });
+  }
   play();
 }
 
