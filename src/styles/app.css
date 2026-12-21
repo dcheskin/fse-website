@@ -33,10 +33,11 @@
 .back svg { transition: transform 0.4s var(--ez); }
 .nv { position: relative; display: flex; justify-content: center; gap: 24px; padding: 24px; }
 .nm { display: grid; place-items: center; min-height: 44px; padding: 0 12px; white-space: nowrap; }
-.dk, .mw, .sc { display: none; }
-/* The mark: a still of the chrome S, and the scan clip that ends on it. Both sit on black and are screened onto the photo. */
-.sb { position: absolute; z-index: 30; left: 24px; top: 16px; width: 64px; height: 64px; mix-blend-mode: screen; transform-origin: 0 0; }
-.sk { position: absolute; inset: 0; width: 100%; height: 100%; }
+.dk, .mw { display: none; }
+/* The mark: "FSE" in thin white strokes. */
+.sb { position: absolute; z-index: 30; left: 28px; top: 35px; width: 65px; height: 30px; color: white; }
+.sk { display: block; width: 100%; height: 100%; overflow: visible; }
+.sk path { stroke-dasharray: 1; stroke-dashoffset: 0; }
 @media (hover: hover) { .il:has(a:hover) a { opacity: 0.45; } .il a:hover { opacity: 1 !important; } .back:hover svg { transform: translateX(-5px); } }
 
 /* ── Talk to us ── */
@@ -99,12 +100,11 @@
 .mv .cr { fill: var(--color-brand); stroke: var(--color-ink); }
 .js .nv { position: absolute; left: 0; right: 0; bottom: 22px; height: 150px; z-index: 6; padding: 0; display: block; transition: opacity 0.7s; }
 .js .nm { position: absolute; left: 0; bottom: 0; padding: 0 10px; font-size: 0.96875rem; will-change: transform; }
-/* the clip is the whole frame, the still its middle: 800 / 650 larger, so the two S sit exactly on each other */
-.js .sb { transition: transform 0.7s var(--ez), opacity 0.4s; }
-.js .sb.play { transform: scale(3); }
-.js .sc { display: block; position: absolute; left: -12.31%; top: -11.54%; width: 123.08%; height: 123.08%; opacity: 0; transition: opacity 0.25s; }
-.js .sb.play .sc { opacity: 1; }
-.js .sb.play .sk { opacity: 0; transition: opacity 0s 0.25s; }
+.js .sb { transition: opacity 0.4s, transform 0.5s var(--ez); transform: translate(var(--mx, 0), var(--my, 0)); }
+.js .sb:active { transform: translate(var(--mx, 0), var(--my, 0)) scale(0.95); }
+.js .sb:not(.on) .sk path { stroke-dashoffset: 1; }
+.js .sb.draw .sk path { animation: s-draw 0.8s cubic-bezier(0.65, 0, 0.35, 1) calc(var(--d, 0) * 70ms) both; }
+@keyframes s-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 
 /* headline typed letter by letter */
 .tw { display: inline-block; white-space: nowrap; margin-right: 0.24em; }
@@ -149,8 +149,7 @@
   .js .view { bottom: 206px; padding: 0 20px; }
   .view { padding-inline: 20px; }
   .js .nv { bottom: 16px; }
-  .sb { left: 12px; top: 10px; }
-  .js .sb.play { transform: scale(2.4); }
+  .sb { left: 20px; top: 30px; width: 56px; height: 26px; }
   .lz { right: 16px; top: 20px; }
   .sh { right: 12px; left: 12px; top: 80px; width: auto; }
 }
