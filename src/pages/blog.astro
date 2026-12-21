@@ -1,6 +1,5 @@
 ---
 // Same URL as the live Wix page (/blog). The articles have not moved yet: each one opens on the live site.
-import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Arrow from '../components/Arrow.astro';
 import Cta from '../components/Cta.astro';
@@ -19,7 +18,7 @@ const [lead, ...rest] = posts;
     <div class="wrap">
       <a href={lead.href} class="grid items-center gap-x-14 gap-y-7 rounded-[14px] bg-panel p-[clamp(1.25rem,2.4vw,2rem)] transition-colors hover:bg-panel-2 lg:grid-cols-2">
         <span class="media aspect-[4/3]">
-          <Image src={lead.photo.src} alt={lead.photo.alt} widths={[640, 1080]} sizes="(min-width: 1024px) 45vw, 100vw" loading="eager" class="tile-img" />
+          <span class="dots"></span>
         </span>
         <span class="flex flex-col items-start gap-4">
           <span class="eyebrow">Shop news · {lead.meta}</span>
@@ -36,7 +35,7 @@ const [lead, ...rest] = posts;
       {rest.map((post) => (
         <a href={post.href} class="flex flex-col gap-4" data-reveal>
           <span class="media aspect-[16/10]">
-            <Image src={post.photo.src} alt={post.photo.alt} widths={[480, 800]} sizes="(min-width: 768px) 33vw, 100vw" class="tile-img" />
+            <span class="dots"></span>
             <span class="pill absolute bottom-3.5 left-3.5">{post.meta}</span>
           </span>
           <span class="text-[clamp(1.375rem,2vw,1.75rem)] leading-tight font-light">{post.title}</span>

@@ -24,7 +24,7 @@ export function runOpening(intro: HTMLElement, { lapOnScreen, land }: Hooks): vo
   const ctx = canvas.getContext('2d')!;
   const css = getComputedStyle(html);
   const rgb = (name: string) => { const h = css.getPropertyValue(name).trim(); const full = h.length === 4 ? h.replace(/[^#]/g, '$&$&') : h; return [1, 3, 5].map((i) => parseInt(full.slice(i, i + 2), 16)); };
-  const HEAT = rgb('--color-heat'), BRAND = rgb('--color-brand'), INK = rgb('--color-ink');
+  const HEAT = rgb('--color-heat'), BRAND = rgb('--color-brand'), INK = rgb('--color-panel');
   const mix = (a: number[], b: number[], t: number) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
   const color = (c: number[], a = 1) => `rgb(${c[0]} ${c[1]} ${c[2]} / ${a})`;
 

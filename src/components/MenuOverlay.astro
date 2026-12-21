@@ -3,7 +3,6 @@
 // the right side shows that section as an accordion of photo cards. Opened by the header button
 // (see src/scripts/site.ts). Built on <dialog> and <details>, so Esc, focus and the accordion
 // behave the way the browser does them natively.
-import { Image } from 'astro:assets';
 import { menu } from '../data/menu';
 import { site } from '../config/site';
 import { url } from '../lib/url';
@@ -38,7 +37,7 @@ import { url } from '../lib/url';
                   <a href={url(card.href)} class="flex flex-col gap-3">
                     <span class="text-[1.3125rem] leading-tight font-medium">{card.title}</span>
                     <span class="media aspect-video">
-                      <Image src={card.photo.src} alt="" widths={[400, 640]} sizes="(min-width: 640px) 19rem, 90vw" loading="lazy" class="tile-img" />
+                      <span class="dots"></span>
                       <span class="tile-shade"></span>
                       <span class="pill absolute bottom-3.5 left-3.5 max-w-[calc(100%-1.75rem)]">{card.pill}</span>
                     </span>
