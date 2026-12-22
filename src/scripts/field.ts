@@ -141,7 +141,17 @@ function coastFrom(img: HTMLImageElement): Pick<Scene, 'line' | 'tone'> {
 export function createField(host: HTMLElement, stage: () => Box): Field {
   const canvas = host.querySelector('canvas')!, ctx = canvas.getContext('2d')!;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const ink = getComputedStyle(document.documentElement).getPropertyValue('--color-paper').trim() || '#fff';
+  // colours of the dots: --dot-line for outlines, --dot-tone for filled areas; --dot-heat (a list, cold to hot)
+  // colours every dot by how close it is to something hot in the picture (brakes, corners, the shop)
+  let ink = '#fff', tint = '#fff', heat: string[] = [], toneAlpha = 0.62;
+  const css = (n: string) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  function colours() { ink = css('--dot-line') || css('--color-paper'); tint = css('--dot-tone') || ink; heat = css('--dot-heat').split(/\s+/).filter(Boolean); toneAlpha = Number(css('--dot-tone-alpha')) || 0.62; }
+  const warm: Record<string, (x: number, y: number) => number> = {
+    track: (x, y) => Math.max(...scenes.track.pins.map((p) => 1 - Math.hypot(x - Number(p.dataset.x), y - Number(p.dataset.y)) / 260)),
+    rotor: (x, y) => { const r = Math.hypot(x, y); return r < 47 ? r / 90 : 1.05 - Math.abs(r - 74) / 60; },
+    car: (x, y) => Math.max(...wheels.map((w) => 1.1 - Math.hypot(x - w.x, y + w.r) / 95), 0.8 - Math.hypot(x - 335, y + 70) / 150),
+    coast: (x, y) => { const p = scenes.coast.pins.at(-1)!; return 1.05 - Math.hypot(x - Number(p.dataset.x), y - Number(p.dataset.y)) / 120; },
+  };
   const plain = Uint8Array.from({ length: 256 }, (_, v) => v);
 
   const scenes: Record<string, Scene> = {};
@@ -209,6 +219,7 @@ export function createField(host: HTMLElement, stage: () => Box): Field {
 
     // every dot of the grid: which picture it belongs to right now, and how bright
     const cols = Math.ceil(W / P), rows = Math.ceil(H / P), e = ease(t), dim: number[] = [], lit: number[] = [], faint: number[] = [];
+    const hotLit = heat.map((): number[] => []), hotDim = heat.map((): number[] => []);
     const near = mx > -900, reach = 130;
     const cA = A ? Math.cos(A.turn) : 1, sA = A ? Math.sin(A.turn) : 0, cB = B ? Math.cos(B.turn) : 1, sB = B ? Math.sin(B.turn) : 0;
     for (let j = 0; j < rows; j++) {
@@ -224,23 +235,27 @@ export function createField(host: HTMLElement, stage: () => Box): Field {
         if (!sc) continue;
         const c = sc.cam, dx = (sx - c.x) / c.s, dy = (sy - c.y) / c.s;
         const cos = sc === A ? cA : cB, sin = sc === A ? sA : sB;
-        let v = level(sc, dx * cos + dy * sin, dy * cos - dx * sin, i, j);
+        const px = dx * cos + dy * sin, py = dy * cos - dx * sin;
+        let v = level(sc, px, py, i, j);
         if (near) {
           const q = (sx - mx) ** 2 + (sy - my) ** 2;
           if (q < reach * reach) { if (v === 1) v = 2; else if (v === 0 && q < reach * reach * 0.42) { faint.push(sx, sy); continue; } }
         }
+        if (v && heat.length) { const g = clamp(Math.floor(warm[sc === A ? now : before || now](px, py) * heat.length), 0, heat.length - 1); (v === 2 ? hotLit : hotDim)[g].push(sx, sy); continue; }
         if (v === 2) lit.push(sx, sy); else if (v === 1) dim.push(sx, sy);
       }
     }
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = ink;
     const dots = (list: number[], r: number, alpha: number) => {
       if (!list.length) return;
       ctx.globalAlpha = alpha; ctx.beginPath();
       for (let n = 0; n < list.length; n += 2) { ctx.moveTo(list[n] + r, list[n + 1]); ctx.arc(list[n], list[n + 1], r, 0, 6.2832); }
       ctx.fill();
     };
-    dots(faint, 0.9, 0.16); dots(dim, P * 0.18, 0.62); dots(lit, P * 0.21, 0.95);
+    ctx.fillStyle = ink; dots(faint, 0.9, 0.16);
+    heat.forEach((c, g) => { ctx.fillStyle = c; dots(hotDim[g], P * 0.2, 0.85); dots(hotLit[g], P * 0.24, 1); });
+    ctx.fillStyle = tint; dots(dim, P * 0.18, toneAlpha);
+    ctx.fillStyle = ink; dots(lit, P * 0.21, 0.95);
     return live;
   }
 
@@ -282,6 +297,9 @@ export function createField(host: HTMLElement, stage: () => Box): Field {
       place(sc);
     }
   }
+
+  colours();
+  document.addEventListener('fse-look', () => { colours(); wake(); });
 
   addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; mx = e.clientX; my = e.clientY; calm = false; wake(); }, { passive: true });
   document.addEventListener('pointerleave', () => { mx = -999; wake(); });

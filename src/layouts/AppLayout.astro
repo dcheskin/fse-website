@@ -8,6 +8,8 @@ import '@fontsource/instrument-sans/400.css';
 import '@fontsource/instrument-sans/500.css';
 import '../styles/global.css';
 import '../styles/app.css';
+import '../styles/looks.css';
+import Looks from '../components/Looks.astro';
 import Intro from '../components/Intro.astro';
 import Arrow from '../components/ArrowUp.astro';
 import Purchase from '../components/Purchase.astro';
@@ -62,6 +64,9 @@ const external = { target: '_blank', rel: 'noopener' };
       (function () {
         var d = document.documentElement;
         d.classList.add('js');
+        var k = (location.search.match(/[?&]look=(\w+)/) || [])[1];
+        try { k = k || sessionStorage.getItem('fse-look'); } catch (e) {}
+        d.dataset.look = k || 'heat';
         if (intro && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
           var seen = false;
           try { seen = !!sessionStorage.getItem('fse-intro') && !/[?&]intro\b/.test(location.search); } catch (e) {}
@@ -174,6 +179,7 @@ const external = { target: '_blank', rel: 'noopener' };
         </svg>
       </a>
       <Purchase />
+      <Looks />
     </div>
     <script>
       import '../scripts/app.ts';

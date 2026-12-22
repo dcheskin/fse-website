@@ -1,7 +1,7 @@
 /* The app (Motorsport, Store, Social, Services): a field of dots, tight capital headlines, hairlines, the track at the bottom.
    Colours come from global.css. Everything under ".js" is the moving version; without it the three
    pages stack and scroll like a normal page. */
-.app-body { --ez: cubic-bezier(0.35, 0, 0, 1); --veil: 20 20 22; margin: 0; font-family: "Instrument Sans", system-ui, sans-serif; font-size: 1rem; line-height: 1.5; color: var(--color-paper); background: var(--color-panel); }
+.app-body { --ez: cubic-bezier(0.35, 0, 0, 1); margin: 0; font-family: "Instrument Sans", system-ui, sans-serif; font-size: 1rem; line-height: 1.5; color: var(--color-paper); background: var(--color-panel); }
 .app-jump { position: fixed; z-index: 90; top: 12px; left: 12px; padding: 12px 18px; border-radius: 2px; background: white; color: var(--color-ink); transform: translateY(-80px); }
 .app-jump:focus { transform: none; }
 .app { -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
@@ -9,14 +9,14 @@
 .app main:focus { outline: none; }
 .app [hidden] { display: none; }
 /* the dots: a faint grid everywhere (drawn here), the bright ones on the canvas (src/scripts/field.ts) */
-.fd { --p: 6px; position: fixed; inset: 0; overflow: hidden; background: radial-gradient(circle, rgb(255 255 255 / 0.055) 0.8px, transparent 1.3px) 0 0 / var(--p) var(--p); }
+.fd { --p: 6px; position: fixed; inset: 0; overflow: hidden; background: radial-gradient(circle, color-mix(in srgb, var(--color-paper) 5.5%, transparent) 0.8px, transparent 1.3px) 0 0 / var(--p) var(--p); }
 .fd canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* the dots fade out where the text starts: --tx is the top of the text on show, set by src/scripts/app.ts */
 @property --tx { syntax: "<length>"; inherits: true; initial-value: 460px; }
 .shade { display: none; position: fixed; inset: 0; pointer-events: none; }
 .shade::before, .shade::after { content: ""; position: absolute; inset: 0; }
-.shade::after { background: linear-gradient(to bottom, rgb(var(--veil) / 0.85), rgb(var(--veil) / 0) 120px); }
-.shade::before { opacity: 0; background: linear-gradient(to left, rgb(var(--veil) / 0.95) 500px, rgb(var(--veil) / 0) 700px); transition: opacity 0.6s; }
+.shade::after { background: linear-gradient(to bottom, color-mix(in srgb, var(--color-panel) 85%, transparent), color-mix(in srgb, var(--color-panel) 0%, transparent) 120px); }
+.shade::before { opacity: 0; background: linear-gradient(to left, color-mix(in srgb, var(--color-panel) 95%, transparent) 500px, color-mix(in srgb, var(--color-panel) 0%, transparent) 700px); transition: opacity 0.6s; }
 /* hairlines: one under the top bar, one down each side */
 .gd { position: fixed; inset: 0; pointer-events: none; opacity: 0.7;
   background: linear-gradient(var(--color-line), var(--color-line)) 0 88px / 100% 1px no-repeat, linear-gradient(var(--color-line), var(--color-line)) 16px 0 / 1px 100% no-repeat, linear-gradient(var(--color-line), var(--color-line)) calc(100% - 16px) 0 / 1px 100% no-repeat; }
@@ -61,13 +61,13 @@
 .lz[aria-expanded="true"] .off { visibility: inherit; }
 .lz[aria-expanded="true"] { background: var(--color-panel); color: var(--color-paper); }
 @media (hover: hover) { .lz:hover { background: var(--color-panel); color: var(--color-paper); } }
-.veil { position: fixed; inset: 0; z-index: 26; background: rgb(var(--veil) / 0.5); animation: a-in 0.4s both; }
+.veil { position: fixed; inset: 0; z-index: 26; background: color-mix(in srgb, var(--color-panel) 50%, transparent); animation: a-in 0.4s both; }
 .veil.out { animation: a-out 0.4s both; }
 .sh { position: absolute; z-index: 28; right: 32px; top: 66px; width: 180px; display: grid; gap: 6px; }
 .sh.out { animation: a-out 0.25s both; }
 .sh .bx { animation: a-drop 0.35s var(--ez) calc(var(--i) * 60ms) both; }
 /* square button with a hairline, like the ones on atlasmotion.com */
-.bx { display: flex; align-items: center; justify-content: space-between; gap: 20px; height: 44px; padding: 0 14px; border: 1px solid rgb(255 255 255 / 0.32); background: var(--color-panel); color: var(--color-paper); font-size: 0.8125rem; font-weight: 500; letter-spacing: -0.02em; line-height: 1; text-transform: uppercase; transition: color 0.25s, background-color 0.25s, border-color 0.25s; }
+.bx { display: flex; align-items: center; justify-content: space-between; gap: 20px; height: 44px; padding: 0 14px; border: 1px solid color-mix(in srgb, var(--color-paper) 32%, transparent); background: var(--color-panel); color: var(--color-paper); font-size: 0.8125rem; font-weight: 500; letter-spacing: -0.02em; line-height: 1; text-transform: uppercase; transition: color 0.25s, background-color 0.25s, border-color 0.25s; }
 .side .bx { width: 180px; margin-top: 18px; }
 .bx svg { transition: transform 0.35s var(--ez); }
 @media (hover: hover) { .bx:hover { border-color: var(--color-paper); background: var(--color-paper); color: var(--color-ink); } .bx:hover svg { transform: translate(2px, -2px); } }
@@ -80,7 +80,7 @@
 .js .fd, .js .shade, .js .gd { position: absolute; }
 .js .fd { transition: transform 2.2s cubic-bezier(0.16, 1, 0.3, 1); }
 .js .app { --tx: 52vh; transition: --tx 0.8s var(--ez); }
-.js .shade { display: block; z-index: 1; background: linear-gradient(to bottom, rgb(var(--veil) / 0) calc(var(--tx) - 120px), rgb(var(--veil) / 0.84) calc(var(--tx) - 16px), rgb(var(--veil) / 0.95) calc(var(--tx) + 90px)); }
+.js .shade { display: block; z-index: 1; background: linear-gradient(to bottom, color-mix(in srgb, var(--color-panel) 0%, transparent) calc(var(--tx) - 120px), color-mix(in srgb, var(--color-panel) 84%, transparent) calc(var(--tx) - 16px), color-mix(in srgb, var(--color-panel) 95%, transparent) calc(var(--tx) + 90px)); }
 .js .app:has(.area.on) .shade::before { opacity: 1; }
 .js .an { mask-image: linear-gradient(to bottom, #000 calc(var(--tx) - 64px), transparent calc(var(--tx) - 12px)); }
 @media (min-width: 701px) { .js .app:has(.area.on) .an { mask-image: linear-gradient(to bottom, #000 calc(var(--tx) - 64px), transparent calc(var(--tx) - 12px)), linear-gradient(to left, transparent 500px, #000 700px); mask-composite: intersect; } }
@@ -106,7 +106,7 @@
 /* names on the car stand above it on a thin line */
 .an[data-scene="car"] .pt { --up: 40px; }
 .an[data-scene="car"] .pt > span { top: calc(-22px - var(--up)); }
-.an[data-scene="car"] .pt::before { content: ""; position: absolute; left: -0.5px; bottom: 8px; width: 1px; height: calc(var(--up) - 8px); background: rgb(255 255 255 / 0.4); }
+.an[data-scene="car"] .pt::before { content: ""; position: absolute; left: -0.5px; bottom: 8px; width: 1px; height: calc(var(--up) - 8px); background: color-mix(in srgb, var(--color-paper) 40%, transparent); }
 .an[data-scene="car"] .pt.hot i { scale: 1; background: var(--color-brand); }
 .pt.far { font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-mute); }
 .pt.far > span { top: -24px; }
@@ -130,14 +130,14 @@
 .js main { position: absolute; inset: 0; z-index: 4; pointer-events: none; will-change: transform, opacity; }
 .js .view.on .side p { animation: a-blur 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) 240ms both; }
 .js .view.on .il li { animation: a-blur 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) calc(260ms + var(--i) * 45ms) both; }
-.js .dk { display: block; position: absolute; left: 0; right: 0; bottom: 0; height: 420px; z-index: 3; pointer-events: none; opacity: 0; background: linear-gradient(to top, rgb(var(--veil) / 0.92) 30%, rgb(var(--veil) / 0)); }
+.js .dk { display: block; position: absolute; left: 0; right: 0; bottom: 0; height: 420px; z-index: 3; pointer-events: none; opacity: 0; background: linear-gradient(to top, color-mix(in srgb, var(--color-panel) 92%, transparent) 30%, color-mix(in srgb, var(--color-panel) 0%, transparent)); }
 .js .mw { --x: 236px; --y: 66px; --cy: 196px; display: block; position: absolute; z-index: 5; left: 50%; bottom: 64px; width: 1100px; height: 260px; margin-left: -550px; overflow: hidden; pointer-events: none;
   mask-image: linear-gradient(to right, transparent calc(50% - var(--x)), #000 calc(50% - var(--x) * 0.42), #000 calc(50% + var(--x) * 0.42), transparent calc(50% + var(--x))), linear-gradient(to bottom, transparent calc(var(--cy) - var(--y)), #000 calc(var(--cy) - var(--y) * 0.6), #000 calc(var(--cy) + var(--y) * 0.7), transparent calc(var(--cy) + var(--y))); mask-composite: intersect; }
 .mv { position: absolute; left: 0; top: 0; width: 1000px; height: 420px; max-width: none; overflow: visible; transform-origin: 0 0; will-change: transform; }
-.mv path { fill: none; stroke: white; stroke-linejoin: round; stroke-linecap: round; }
+.mv path { fill: none; stroke: var(--color-paper); stroke-linejoin: round; stroke-linecap: round; }
 .mv .fd { opacity: 0.2; stroke-linecap: butt; }
 .mv .tl { stroke: var(--color-brand); }
-.mv .sd { fill: var(--color-panel); stroke: white; stroke-width: 0; }
+.mv .sd { fill: var(--color-panel); stroke: var(--color-paper); stroke-width: 0; }
 .mv .cr { fill: var(--color-brand); stroke: var(--color-panel); }
 .js .nv { position: absolute; left: 0; right: 0; bottom: 22px; height: 150px; z-index: 6; padding: 0; display: block; transition: opacity 0.7s; }
 .js .nm { position: absolute; left: 0; bottom: 0; padding: 0 10px; font-size: 0.96875rem; will-change: transform; }

@@ -80,7 +80,7 @@ type Url = 'push' | 'replace' | 'none';
 function show(stop: number, area: string, dir: number, how: Url) {
   const view = views.find((v) => Number(v.dataset.stop) === stop && v.dataset.view === area)!;
   const changed = !view.classList.contains('on');
-  cur = stop; open = area;
+  cur = stop; open = area; html.dataset.stop = String(stop);
   names.forEach((n, i) => (i === stop ? n.setAttribute('aria-current', 'page') : n.removeAttribute('aria-current')));
   if (changed) { views.forEach((v) => v.classList.toggle('on', v === view)); type(view); backdrop(view, dir); document.title = view.dataset.title!; }
   if (how !== 'none') history[how === 'push' ? 'pushState' : 'replaceState'](null, '', view.dataset.href!);
@@ -322,6 +322,7 @@ function scanS() {
 }
 
 // ───────── start ─────────
+html.dataset.stop = String(cur);
 size();
 field.resize();
 backdrop(views.find((v) => v.classList.contains('on'))!, 1);

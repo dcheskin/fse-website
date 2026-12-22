@@ -1,0 +1,34 @@
+/* PREVIEW ONLY: colour directions for the app, one block per look. The chosen one moves into global.css and this file goes. */
+@property --color-panel { syntax: "<color>"; inherits: true; initial-value: #141416; }
+html { transition: --color-panel 0.9s cubic-bezier(0.35, 0, 0, 1); }
+
+/* Thermal: the site seen through a heat camera. Brakes, corners and the shop glow. */
+[data-look="heat"] { --color-panel: #120a24; --color-ink: #120a24; --color-paper: #fff3df; --color-mute: #b6a4cf; --color-dim: #9684b4; --color-line: rgb(190 150 255 / 0.2); --color-brand: #ff5a1f;
+  --dot-heat: #3d2a8c #6a2bb0 #a92a9c #e0356a #ff6a2b #ffae2e #fff0a0; }
+
+/* Racing green: deep green, cream lines, pink hills. */
+[data-look="green"] { --color-panel: #0c3b2c; --color-ink: #0c3b2c; --color-paper: #f7ecd2; --color-mute: #b3cbb4; --color-dim: #9dbba3; --color-line: rgb(247 236 210 / 0.22); --color-brand: #ff9fb5;
+  --dot-line: #f7ecd2; --dot-tone: #ff9fb5; --dot-tone-alpha: 1; }
+
+/* Blueprint: light paper, two inks like a printed race programme. */
+[data-look="print"] { --color-panel: #e9e6da; --color-ink: #e9e6da; --color-paper: #1b2bd0; --color-mute: #4a53a8; --color-dim: #5a62ad; --color-line: rgb(27 43 208 / 0.28); --color-brand: #ff4a1c;
+  --dot-line: #1b2bd0; --dot-tone: #ff4a1c; --dot-tone-alpha: 0.85; }
+
+/* Liveries: every page has its own colour and the screen repaints as you drive. */
+[data-look="livery"] { --color-panel: #ff7a1a; --color-ink: #fff; --color-paper: #16110c; --color-mute: #3b2a1a; --color-dim: #4a3420; --color-line: rgb(22 17 12 / 0.3); --color-brand: #fff; --dot-tone-alpha: 0.7; }
+[data-look="livery"][data-stop="1"] { --color-panel: #f4d10a; }
+[data-look="livery"][data-stop="2"] { --color-panel: #7cc4f0; }
+[data-look="livery"][data-stop="3"] { --color-panel: #f2a3c0; }
+
+/* Oxblood: old Italian leather, sky-blue dots. */
+[data-look="oxblood"] { --color-panel: #4a0f1c; --color-ink: #4a0f1c; --color-paper: #ffe9dc; --color-mute: #dba9a4; --color-dim: #cf9a96; --color-line: rgb(255 233 220 / 0.2); --color-brand: #8fd3ff;
+  --dot-line: #ffe9dc; --dot-tone: #8fd3ff; --dot-tone-alpha: 1; }
+
+/* the switcher itself */
+.lk { position: absolute; z-index: 40; left: 32px; bottom: 24px; display: flex; flex-direction: column; gap: 2px; font-size: 0.75rem; font-weight: 500; letter-spacing: 0.04em; }
+.lk button { display: flex; align-items: center; gap: 10px; min-height: 28px; color: var(--color-mute); cursor: pointer; }
+.lk button[aria-pressed="true"] { color: var(--color-paper); }
+.lk i { width: 28px; height: 14px; border: 1px solid var(--color-line); background: linear-gradient(90deg, var(--a) 60%, var(--b) 60%); }
+.lk button[aria-pressed="true"] i { outline: 1px solid var(--color-paper); outline-offset: 2px; }
+.opening .lk { display: none; }
+@media (max-width: 700px) { .lk { left: 88px; right: 112px; top: 15px; bottom: auto; flex-direction: row; justify-content: center; gap: 0; } .lk button { min-width: 30px; min-height: 44px; justify-content: center; } .lk span { display: none; } .lk i { width: 18px; height: 18px; } }
