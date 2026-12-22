@@ -3,7 +3,7 @@
 // out to the whole lap. Physics: two springs, one for the position on the lap, one for the zoom.
 import { lap, stopsAt, STEPS, lapPath } from '../lib/circuit';
 import type { showcase as Showcase } from './showcase';
-import type { Lag } from './lag';
+import { roll } from './roll';
 
 const html = document.documentElement;
 const root = document.querySelector<HTMLElement>('[data-app]')!;
@@ -156,7 +156,7 @@ const pageAt = (k: number) => { let i = 0; while (i < N - 1 && marks[i + 1] <= k
 // ───────── purchase menu ─────────
 const buy = $<HTMLButtonElement>('[data-buy]'), veil = $('.veil'), sheet = $('.sh');
 const buying = () => buy.getAttribute('aria-expanded') === 'true';
-let closing = 0, lag: Lag, arrived = false;
+let closing = 0, words: ReturnType<typeof roll> | undefined;
 function panel(on: boolean) {
   if (on === buying()) return;
   clearTimeout(closing);
@@ -164,8 +164,8 @@ function panel(on: boolean) {
   veil.classList.toggle('out', !on);
   sheet.inert = !on;
   if (on) veil.hidden = sheet.hidden = false;
-  if (arrived) lag?.menu(on);
-  if (!on) closing = window.setTimeout(() => { veil.hidden = sheet.hidden = true; }, still ? 0 : lag ? 420 : 200);
+  words?.menu(on);
+  if (!on) closing = window.setTimeout(() => { veil.hidden = sheet.hidden = true; }, still ? 0 : words?.out ?? 200);
 }
 buy.addEventListener('click', () => panel(!buying()));
 veil.addEventListener('click', () => panel(false));
@@ -283,25 +283,12 @@ window.addEventListener('popstate', () => {
 });
 window.addEventListener('resize', () => { size(); wake(); });
 
-// ───────── the logo and Purchase arrive once the page is up (src/scripts/lag.ts); near the pointer the mark leans toward it ─────────
+// ───────── Purchase rolls in once the page is up (src/scripts/roll.ts); the logo is simply there ─────────
 async function arrive() {
-  const box = $('.sb'), hover = matchMedia('(hover: hover)').matches, up = () => { root.classList.add('ready'); arrived = true; };
-  if (hover && !still) addEventListener('pointermove', (e) => {
-    const r = box.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), near = Math.hypot(dx, dy) < 140;
-    box.style.setProperty('--mx', near ? `${(dx * 0.12).toFixed(1)}px` : '0px'); box.style.setProperty('--my', near ? `${(dy * 0.12).toFixed(1)}px` : '0px');
-  }, { passive: true });
-  if (still) return up();
   try {
-    const [{ cyberlag }] = await Promise.all([import('./lag'), document.fonts.load('600 38px "Inter Tight"', 'Purchase')]);
-    lag = cyberlag(root);
-    if (!lag) return up();
-    lag.arrive(() => { if (!buying()) lag?.warm(); });
-    if (buying()) up(); else { lag.greet(900, () => {}); up(); }
-  } catch (err) { console.error('cyberlag failed', err); lag = undefined; root.querySelectorAll('.lagging').forEach((el) => el.classList.remove('lagging')); return up(); }
-  if (!hover) return;
-  box.addEventListener('pointerenter', () => lag?.flip());
-  buy.addEventListener('pointerenter', () => lag?.point($(buying() ? '.lz .off' : '.lz .on')));
-  sheet.querySelectorAll<HTMLElement>('.bx').forEach((a) => a.addEventListener('pointerenter', () => { if (buying()) lag?.point(a.querySelector<HTMLElement>('.wd')!); }));
+    if (!still) { await document.fonts.load('600 38px "Inter Tight"', 'Purchase'); words = roll($('.pk')); if (buying()) words.menu(true); else words.greet(); }
+  } catch (err) { console.error('roll failed', err); }
+  root.classList.add('ready');
 }
 
 // ───────── start ─────────
@@ -331,5 +318,4 @@ if (locked && intro) {
   if (document.readyState === 'complete') begin(); else window.addEventListener('load', begin);
 }
 (window as unknown as { __fse?: boolean }).__fse = true;
-if (new URLSearchParams(location.search).has('shot')) Object.defineProperty(window, '__lag', { get: () => lag });
 if (import.meta.env.DEV || new URLSearchParams(location.search).has('shot')) void loadStory().then((s) => { (window as unknown as { __story?: unknown }).__story = s; });   // screenshots jump to a scene

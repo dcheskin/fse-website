@@ -20,17 +20,17 @@
 .lz { position: relative; display: none; justify-items: start; cursor: pointer; white-space: nowrap; }
 .js .lz { display: grid; }
 .lz::after { content: ""; position: absolute; inset: -8px -10px; }   /* 44px to tap */
-.wd { display: block; grid-area: 1 / 1; }   /* no fade here: the word must be back in the same frame the picture leaves */
+.wd { display: block; grid-area: 1 / 1; }
 .lz .off, .lz[aria-expanded="true"] .on { visibility: hidden; }
 .lz[aria-expanded="true"] .off { visibility: inherit; }
 .sh { display: grid; justify-items: start; white-space: nowrap; }
 .js .sh { position: absolute; left: 0; top: calc(100% + 0.42em); }
 .bx { display: block; padding: 0.15em 0; transition: opacity 0.25s; }
 @media (hover: hover) { .sh:has(.bx:hover) .bx:not(:hover) { opacity: 0.4; } }
-/* While the picture plays, the real word waits under it. */
-.lag { position: absolute; max-width: none; pointer-events: none; }
-.lagging.wd, .lagging .sk { opacity: 0 !important; transition: none; }
-.js .app:not(.ready) :is(.sk, .lz .wd) { opacity: 0; transition: none; }
+/* Rolling letters (src/scripts/roll.ts): both words lie on each other and only their letters come and go. */
+.lt { display: inline-block; white-space: pre; }
+.rolls :is(.lz .on, .lz .off) { visibility: inherit; }
+.js .app:not(.ready) .lz .wd { opacity: 0; }
 .veil { position: fixed; inset: 0; z-index: 26; background: color-mix(in srgb, var(--color-ink) 72%, transparent); animation: a-in 0.4s both; }
 .veil.out { animation: a-out 0.4s both; }
 
@@ -49,8 +49,6 @@
 .mv .cr { fill: var(--color-mark); stroke: var(--color-ink); }
 .js .nv { position: absolute; left: 0; right: 0; bottom: 22px; height: 150px; z-index: 6; padding: 0; display: block; transition: opacity 0.7s; }
 .js .nm { position: absolute; left: 0; bottom: 0; color: var(--color-paper); padding: 0 10px; font-size: 0.96875rem; will-change: transform; }
-.js .sb { transition: opacity 0.4s, transform 0.5s var(--ez); transform: translate(var(--mx, 0), var(--my, 0)); }
-.js .sb:active { transform: translate(var(--mx, 0), var(--my, 0)) scale(0.95); }
 
 @keyframes a-in { from { opacity: 0; } }
 @keyframes a-out { to { opacity: 0; } }
