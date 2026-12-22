@@ -1,5 +1,7 @@
 # 06 — Dot field: the app without photos
 
+> Replaced on 2026-12-21 by specs/07-nardo-stage.md: the dotted pictures and page texts were removed for now.
+
 Status: asked for by the owner on 2026-12-21 ("this style of background", reference: a dot-matrix map; quality bar: atlasmotion.com; "remove all photos for now, just an app, keep our identity"). Built by an AI agent. Previews: `files/dot-field/preview.jpg`, `preview-phone.jpg`.
 
 ## What changed

@@ -1,5 +1,7 @@
 # 04 — Track app: Motorsport, Store, Social
 
+> Page content removed for now (2026-12-21, specs/07-nardo-stage.md). Navigation below still applies.
+
 Status: owner picked the "Zoom" concept on 2026-12-16 and asked for three pages only plus a new transition from the rotor. Built by an AI agent.
 
 ## Pages

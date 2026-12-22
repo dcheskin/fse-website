@@ -24,7 +24,7 @@ export function runOpening(intro: HTMLElement, { lapOnScreen, land }: Hooks): vo
   const ctx = canvas.getContext('2d')!;
   const css = getComputedStyle(html);
   const rgb = (name: string) => { const h = css.getPropertyValue(name).trim(); const full = h.length === 4 ? h.replace(/[^#]/g, '$&$&') : h; return [1, 3, 5].map((i) => parseInt(full.slice(i, i + 2), 16)); };
-  const HEAT = rgb('--color-heat'), BRAND = rgb('--color-brand'), INK = rgb('--color-panel');
+  const HEAT = rgb('--color-heat'), BRAND = rgb('--color-brand'), MARK = rgb('--color-mark'), INK = rgb('--color-ink'), PAPER = rgb('--color-paper'), WHITE = [255, 255, 255];
   const mix = (a: number[], b: number[], t: number) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
   const color = (c: number[], a = 1) => `rgb(${c[0]} ${c[1]} ${c[2]} / ${a})`;
 
@@ -72,11 +72,17 @@ export function runOpening(intro: HTMLElement, { lapOnScreen, land }: Hooks): vo
     ctx.lineJoin = ctx.lineCap = 'round';
     const halo = 1 - soft(span(u, 0, 0.8));
     if (halo > 0) for (let j = 1; j <= 5; j++) { ctx.strokeStyle = `rgb(255 255 255 / ${0.022 * halo})`; ctx.lineWidth = width + j * j * 2.2; ctx.stroke(); }
-    ctx.strokeStyle = 'white'; ctx.lineWidth = width; ctx.stroke();
+    // white on the black, black on the grey page: the line changes colour where the black lifts
+    if (open < 1) {
+      const g = ctx.createLinearGradient(0, edge, 0, edge + H * 0.65);
+      for (let j = 0; j <= 12; j++) g.addColorStop(j / 12, color(mix(PAPER, WHITE, soft(span(soft(j / 12), 0.2, 0.5)))));
+      ctx.strokeStyle = g;
+    } else ctx.strokeStyle = color(PAPER);
+    ctx.lineWidth = width; ctx.stroke();
 
     const [x, y] = at(lap[last % n]), cool = soft(span(u, 0.2, 0.9)), r = DOT + (ROAD * shot.s - DOT) * 0.5 * (1 - fly);
     if (cool < 1) for (let j = 1; j <= 5; j++) { ctx.beginPath(); ctx.arc(x, y, r + j * 5, 0, 7); ctx.fillStyle = color(mix(HEAT, BRAND, 0.6), 0.12 * (1 - cool)); ctx.fill(); }
-    ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = color(mix(HEAT, BRAND, 0.45 + 0.55 * cool)); ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = color(mix(mix(HEAT, BRAND, 0.45), MARK, cool)); ctx.fill();
     if (cool > 0) { ctx.lineWidth = 3 * cool; ctx.strokeStyle = color(INK, cool); ctx.stroke(); }
 
     if (u > 0.05) html.classList.add('reveal');
