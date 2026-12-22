@@ -143,9 +143,9 @@ export function createField(host: HTMLElement, stage: () => Box): Field {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   // colours of the dots: --dot-line for outlines, --dot-tone for filled areas; --dot-heat (a list, cold to hot)
   // colours every dot by how close it is to something hot in the picture (brakes, corners, the shop)
-  let ink = '#fff', tint = '#fff', heat: string[] = [], toneAlpha = 0.62;
+  let ink = '#fff', tint = '#fff', heat: string[] = [], toneAlpha = 0.62, big = 1;
   const css = (n: string) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-  function colours() { ink = css('--dot-line') || css('--color-paper'); tint = css('--dot-tone') || ink; heat = css('--dot-heat').split(/\s+/).filter(Boolean); toneAlpha = Number(css('--dot-tone-alpha')) || 0.62; }
+  function colours() { ink = css('--dot-line') || css('--color-paper'); tint = css('--dot-tone') || ink; heat = css('--dot-heat').split(/\s+/).filter(Boolean); toneAlpha = Number(css('--dot-tone-alpha')) || 0.62; big = Number(css('--dot-size')) || 1; }
   const warm: Record<string, (x: number, y: number) => number> = {
     track: (x, y) => Math.max(...scenes.track.pins.map((p) => 1 - Math.hypot(x - Number(p.dataset.x), y - Number(p.dataset.y)) / 260)),
     rotor: (x, y) => { const r = Math.hypot(x, y); return r < 47 ? r / 90 : 1.05 - Math.abs(r - 74) / 60; },
@@ -254,8 +254,8 @@ export function createField(host: HTMLElement, stage: () => Box): Field {
     };
     ctx.fillStyle = ink; dots(faint, 0.9, 0.16);
     heat.forEach((c, g) => { ctx.fillStyle = c; dots(hotDim[g], P * 0.2, 0.85); dots(hotLit[g], P * 0.24, 1); });
-    ctx.fillStyle = tint; dots(dim, P * 0.18, toneAlpha);
-    ctx.fillStyle = ink; dots(lit, P * 0.21, 0.95);
+    ctx.fillStyle = tint; dots(dim, P * 0.18 * big, toneAlpha);
+    ctx.fillStyle = ink; dots(lit, P * 0.21 * big, 0.95);
     return live;
   }
 

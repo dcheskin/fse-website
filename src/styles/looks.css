@@ -24,6 +24,29 @@ html { transition: --color-panel 0.9s cubic-bezier(0.35, 0, 0, 1); }
 [data-look="oxblood"] { --color-panel: #4a0f1c; --color-ink: #4a0f1c; --color-paper: #ffe9dc; --color-mute: #dba9a4; --color-dim: #cf9a96; --color-line: rgb(255 233 220 / 0.2); --color-brand: #8fd3ff;
   --dot-line: #ffe9dc; --dot-tone: #8fd3ff; --dot-tone-alpha: 1; }
 
+/* ── Greys ── --glow: soft studio light behind the picture. --dot-size: dark dots on light ground look thinner, so they are drawn larger. */
+.fd::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 62% 58% at 50% 24%, var(--glow, transparent), transparent); }
+
+/* Bone: warm off-white, one step darker than paper; charcoal ink, logo red. */
+[data-look="bone"] { --color-panel: #dcd9d1; --color-ink: #f3f1ec; --color-paper: #1b1a18; --color-mute: #4c4943; --color-dim: #5a564f; --color-line: rgb(27 26 24 / 0.2); --color-brand: #ef0000; --glow: #eae8e2;
+  --dot-tone: #6f6a60; --dot-tone-alpha: 0.85; --dot-size: 1.12; }
+
+/* Silver: cool bare-metal grey, black ink, logo red. */
+[data-look="silver"] { --color-panel: #c3c6c8; --color-ink: #eef0f1; --color-paper: #101214; --color-mute: #36393d; --color-dim: #41454a; --color-line: rgb(16 18 20 / 0.22); --color-brand: #ef0000; --glow: #dadddf;
+  --dot-tone: #101214; --dot-tone-alpha: 0.6; --dot-size: 1.12; }
+
+/* Hot silver: same metal, but the dots heat up from grey to red at brakes, corners and the shop. */
+[data-look="hot"] { --color-panel: #cfd1d2; --color-ink: #f1f2f2; --color-paper: #101214; --color-mute: #3d4146; --color-dim: #484c52; --color-line: rgb(16 18 20 / 0.2); --color-brand: #ef0000; --glow: #e3e5e6;
+  --dot-line: #101214; --dot-heat: #83878b #5c6064 #36393d #5a3433 #a5302b #d91510 #ef0000; }
+
+/* Nardo: the flat mid grey of sports-car paint; black lines and white dots, like light on clay. */
+[data-look="nardo"] { --color-panel: #929597; --color-ink: #f4f5f5; --color-paper: #0c0d0e; --color-mute: #1c1e20; --color-dim: #212325; --color-line: rgb(12 13 14 / 0.26); --color-brand: #fff; --glow: #a3a6a8;
+  --dot-line: #0c0d0e; --dot-tone: #fff; --dot-tone-alpha: 0.95; --dot-size: 1.12; }
+
+/* Graphite: dark grey, clearly lighter than today's black. */
+[data-look="graphite"] { --color-panel: #3b3d40; --color-ink: #26282a; --color-paper: #ecebe7; --color-mute: #bcbdbe; --color-dim: #b0b2b4; --color-line: rgb(236 235 231 / 0.2); --color-brand: #ff3b30; --glow: #4b4e51;
+  --dot-tone-alpha: 0.6; }
+
 /* the switcher itself */
 .lk { position: absolute; z-index: 40; left: 32px; bottom: 24px; display: flex; flex-direction: column; gap: 2px; font-size: 0.75rem; font-weight: 500; letter-spacing: 0.04em; }
 .lk button { display: flex; align-items: center; gap: 10px; min-height: 28px; color: var(--color-mute); cursor: pointer; }

@@ -66,7 +66,7 @@ const external = { target: '_blank', rel: 'noopener' };
         d.classList.add('js');
         var k = (location.search.match(/[?&]look=(\w+)/) || [])[1];
         try { k = k || sessionStorage.getItem('fse-look'); } catch (e) {}
-        d.dataset.look = k || 'heat';
+        d.dataset.look = k || 'hot';
         if (intro && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
           var seen = false;
           try { seen = !!sessionStorage.getItem('fse-intro') && !/[?&]intro\b/.test(location.search); } catch (e) {}
