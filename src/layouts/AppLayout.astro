@@ -1,28 +1,23 @@
 ---
-// The app: one full-screen page with four stops (Motorsport, Store, Social, Services) and the track at the
-// bottom as navigation. No photos: the background is a field of dots that draws the circuit, a brake rotor,
-// the coast around the shop or a car (specs/06-dot-field.md). Every address renders the same page, opened at its own stop; the script then
-// drives between stops without reloading. Without JavaScript the four pages simply stack and scroll.
-// How it moves: specs/04-track-app.md.
+// The app: one full-screen page with four stops (Motorsport, Store, Social, Services) and the track at the bottom
+// as navigation. The stops are an empty stage for now: logo, Purchase and the track menu (specs/07-nardo-stage.md).
+// Every address renders the same page, opened at its own stop; the script then drives between stops without
+// reloading. How it moves: specs/04-track-app.md.
 import '@fontsource/instrument-sans/400.css';
 import '@fontsource/instrument-sans/500.css';
 import '../styles/global.css';
 import '../styles/app.css';
 import Intro from '../components/Intro.astro';
-import Arrow from '../components/ArrowUp.astro';
 import Purchase from '../components/Purchase.astro';
 import { site, isProduction } from '../config/site';
 import { localBusiness } from '../lib/business';
 import { url } from '../lib/url';
 import { lapPath, lap, stopsAt } from '../lib/circuit';
-import heights from '../assets/img/socal-height.png';
-import { stops, areas, stopIndex } from '../data/app';
-import { carPoints } from '../lib/car';
-import { waypoints, towns, shop, coastView, kmPerPoint } from '../data/field';
+import { stops, type AppStop } from '../data/app';
 
 interface Props {
   /** Which page opens first. */
-  stop: 'motorsport' | 'store' | 'social' | 'services';
+  stop: AppStop['id'];
   title?: string;
   /** Play the opening clip (home page only). */
   intro?: boolean;
@@ -32,9 +27,6 @@ const at = stops.findIndex((s) => s.id === stop);
 const current = stops[at];
 const title = Astro.props.title ?? current.docTitle;
 const canonical = intro ? new URL(url('/'), Astro.site).href.replace(/\/?$/, '/') : new URL(url(current.slug), Astro.site).href;
-const no = (n: number) => String(n + 1).padStart(2, '0');
-const ring = 10 / kmPerPoint;   // 10 km around the shop, in points of the height map
-const external = { target: '_blank', rel: 'noopener' };
 ---
 <!doctype html>
 <html lang="en">
@@ -45,7 +37,7 @@ const external = { target: '_blank', rel: 'noopener' };
     <meta name="description" content={intro ? site.description : current.description} />
     <link rel="canonical" href={canonical} />
     {!isProduction && <meta name="robots" content="noindex, nofollow" />}
-    <meta name="theme-color" content="#141416" />
+    <meta name="theme-color" content="#929597" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={title} />
@@ -75,82 +67,13 @@ const external = { target: '_blank', rel: 'noopener' };
     <a href="#main" class="app-jump">Skip to content</a>
     {intro && <Intro />}
     <div class="app" data-app data-start={at} data-home={url('/')} data-home-title={intro ? title : `${site.name} | Exotic Car Service & Repair in Irvine, CA`}>
-      <div class="fd" aria-hidden="true" data-field data-heights={heights.src} data-coast-wide={coastView.wide.join(',')} data-coast-phone={coastView.phone.join(',')}><canvas></canvas></div>
-      <div class="shade"></div>
-      <div class="gd" aria-hidden="true"></div>
-
-      <!-- Drawn over the dots: dashed lines, points and names. Decoration only; the same links are in the lists below. -->
-      <div class="an" data-scene="track" aria-hidden="true">
-        <svg><g class="cam"><path class="rl" d={lapPath} /><path class="rl hot" d="M0 0" /></g></svg>
-        {waypoints.map((w, i) => (
-          <a class:list={['pt', w.side]} href={`${url('/motorsport')}#${w.id}`} data-open={w.id} data-id={w.id} data-at={w.at} data-x={w.x} data-y={w.y} tabindex="-1" draggable="false"><i></i><span><b>{no(i)}</b>{w.name}</span></a>
-        ))}
-        <span class="pt pin" data-x={lap[0][0]} data-y={lap[0][1]}><svg viewBox="0 0 26 36"><path d="M13 35S2 21.5 2 13a11 11 0 1 1 22 0c0 8.500-11 22-11 22z" /><circle cx="13" cy="13" r="4" /></svg></span>
-      </div>
-      <div class="an" data-scene="rotor" aria-hidden="true">
-        <svg><g class="cam"><circle class="rl" r="109" /><circle class="rl tk" r="117" /></g></svg>
-      </div>
-      <div class="an" data-scene="coast" aria-hidden="true">
-        <svg><g class="cam"><circle class="rl" cx={shop[0]} cy={shop[1]} r={ring} /></g></svg>
-        {towns.map((t) => <span class:list={['pt', t.side, { w: t.wide }]} data-x={t.x} data-y={t.y}><i></i><span>{t.name}</span></span>)}
-        <span class="pt t far" data-x={shop[0]} data-y={shop[1] - ring}><span>10 km</span></span>
-        <span class="pt pin shop" data-x={shop[0]} data-y={shop[1]}><svg viewBox="0 0 26 36"><path d="M13 35S2 21.5 2 13a11 11 0 1 1 22 0c0 8.500-11 22-11 22z" /><circle cx="13" cy="13" r="4" /></svg><span>{site.name}<small>{site.address.city}</small></span></span>
-        <div class="lg"><svg viewBox="0 0 14 22"><path d="M7 1l5.500 19L7 16l-5.500 4z" /></svg>N</div>
-        <div class="sc" style={`--km:${(ring).toFixed(2)}`}><i></i><span>0</span><span>10 km</span></div>
-      </div>
-
-      <div class="an" data-scene="car" aria-hidden="true">
-        {stops[stopIndex('services')].items.map((s, i) => (
-          <a class="pt t" href={url(s.href)} data-open={s.id} data-id={s.id} data-x={carPoints[i].x} data-y={carPoints[i].y} tabindex="-1" draggable="false"><i></i><span><b>{no(i)}</b>{s.name}</span></a>
-        ))}
-      </div>
-
       <main id="main" tabindex="-1">
         {stops.map((s, i) => {
           const H = i === at ? 'h1' : 'h2';
-          return (
-            <section class:list={['view', { on: i === at }]} id={s.id} data-stop={i} data-view="" data-scene={s.scene} data-title={s.docTitle} data-href={url(s.slug)}>
-              <div class="tx">
-                <div>
-                  <p class="ey"><i></i>{no(i)} / {no(stops.length - 1)}<span>{s.name}</span></p>
-                  <H class="ttl">{s.title}</H>
-                </div>
-                <div class="side">
-                  <p>{s.text}</p>
-                  <ul class:list={['il', { big: s.big, two: s.items.length > 5 }]}>
-                    {s.items.map((it, n) => (
-                      <li style={`--i:${n}`}>
-                        <a href={url(it.href)} data-open={it.id} draggable="false" {...(it.external ? external : {})}>
-                          {!s.big && <b>{no(n)}</b>}{it.name}{it.note && <small>{it.note}</small>}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            </section>
-          );
+          return <section class="view" id={s.id} data-stop={i} data-title={s.docTitle} data-href={url(s.slug)} hidden={i !== at}><H class="sr-only">{s.name}</H></section>;
         })}
-        {areas.map((a) => (
-          <section class="view area" id={a.id} data-stop={a.stop} data-view={a.id} data-scene={stops[a.stop].scene} data-focus={a.focus.join(',')} data-title={`${a.name} | FSE LA ${stops[a.stop].name}`} data-href={`${url(stops[a.stop].slug)}#${a.id}`}>
-            <div class="tx">
-              <div>
-                <a href={url(stops[a.stop].slug)} class="back" data-back draggable="false">
-                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.7 8H2.3M7.3 3l-5 5 5 5" /></svg>{stops[a.stop].name}
-                </a>
-                <h2 class="ttl">{a.title}</h2>
-              </div>
-              <div class="side">
-                <p>{a.body}</p>
-                <ul class="il plain two">{a.items.map((t, n) => <li style={`--i:${n}`}>{t.href ? <a href={url(t.href)} draggable="false">{t.name}</a> : t.name}</li>)}</ul>
-                {a.quote && <a href={url('/contact-us')} class="bx" draggable="false">Get a quote<Arrow /></a>}
-              </div>
-            </div>
-          </section>
-        ))}
       </main>
 
-      <div class="dk"></div>
       <div class="mw" aria-hidden="true">
         <svg class="mv" viewBox="0 0 1000 420">
           <path class="rd core" d={lapPath} />

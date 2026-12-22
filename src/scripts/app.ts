@@ -2,7 +2,6 @@
 // next page. At rest you see only the piece of track around you; point at it (or drag it) and the view zooms
 // out to the whole lap. Physics: two springs, one for the position on the lap, one for the zoom.
 import { lap, stopsAt, STEPS, lapPath } from '../lib/circuit';
-import { createField } from './field';
 
 const html = document.documentElement;
 const root = document.querySelector<HTMLElement>('[data-app]')!;
@@ -16,7 +15,7 @@ const N = stopsAt.length;
 const marks = [...stopsAt, STEPS];
 const wrap = (i: number) => ((i % N) + N) % N;
 const views = $$('.view'), names = $$<HTMLAnchorElement>('.nm');
-const main = $('main'), mapWindow = $('.mw'), map = $<SVGSVGElement>('.mv'), dark = $('.dk');
+const mapWindow = $('.mw'), map = $<SVGSVGElement>('.mv');
 const core = $<SVGPathElement>('.core'), fades = $$<SVGPathElement>('.fd'), strokes = $$<SVGPathElement>('.rd'), tail = $<SVGPathElement>('.tl');
 const startLine = $<SVGPathElement>('.sf'), dots = $$<SVGCircleElement>('.sd'), car = $<SVGCircleElement>('.cr');
 
@@ -25,7 +24,6 @@ const size = () => { W = root.clientWidth; H = root.clientHeight; phone = W < 70
 const widths = new Map<HTMLElement, number>();
 
 let cur = Number(root.dataset.start);       // page shown now
-let open = '';                              // area or service shown now ('' = the page itself)
 let target = cur, pos = cur, vel = 0;       // place on the lap, in pages (0 = Motorsport, 1 = Store…)
 let zoomTo = 0, zoom = 0, zoomVel = 0;      // 0 = piece of track, 1 = whole lap
 let zoomSpring = 150;
@@ -33,56 +31,14 @@ let hover = -1, locked = html.classList.contains('opening');
 let camX: number | undefined, camY = 0;
 const grow = dots.map(() => 0);
 
-// ───────── background of dots ─────────
-// The picture is fitted into the free space between the top bar and the text of the page on show.
-let shownView: HTMLElement | undefined;
-const field = createField($('.fd'), () => {
-  // (an area page on a wide screen keeps its long text on the right, so there the picture gets the left part)
-  const view = shownView ?? views[cur], wide = view.classList.contains('area') && !phone;
-  const text = view.querySelector(wide ? '.tx > div' : '.tx')!.getBoundingClientRect(), top = phone ? 84 : 112, side = phone ? 10 : 56;
-  root.style.setProperty('--tx', `${Math.round(text.top)}px`);
-  return { x: side, y: top, w: W - side * 2 - (wide ? 500 : 0), h: Math.max(130, text.top - (phone ? 30 : 48) - top) };
-});
-function backdrop(view: HTMLElement, dir: number) {
-  shownView = view;
-  field.go(view.dataset.scene!, dir);
-  field.focus(view.dataset.focus ? view.dataset.focus.split(',').map(Number) : null);
-  field.hot(view.dataset.view || null);
-}
-
-// ───────── headline ─────────
-const split = new WeakSet<Element>();
-function type(view: HTMLElement) {
-  const h = view.querySelector<HTMLElement>('.ttl')!;
-  if (still) return;
-  if (!split.has(h)) {
-    split.add(h);
-    const text = h.textContent!.trim(), step = Math.min(64, 700 / text.length);
-    let d = 200;
-    h.setAttribute('aria-label', text);
-    h.replaceChildren(...text.split(' ').map((word) => {
-      const w = document.createElement('span');
-      w.className = 'tw'; w.ariaHidden = 'true';
-      w.append(...Array.from(word, (ch) => {
-        const c = document.createElement('span'), n = Math.round(step * (0.6 + Math.random() * 0.9));
-        c.className = 'c'; c.textContent = ch; c.style.cssText = `--d:${Math.round(d)}ms;--n:${n}ms`; d += n;
-        return c;
-      }));
-      d += step * 0.7;
-      return w;
-    }));
-  }
-  h.classList.remove('typing'); void h.offsetWidth; h.classList.add('typing');
-}
-
 // ───────── pages ─────────
 type Url = 'push' | 'replace' | 'none';
-function show(stop: number, area: string, dir: number, how: Url) {
-  const view = views.find((v) => Number(v.dataset.stop) === stop && v.dataset.view === area)!;
-  const changed = !view.classList.contains('on');
-  cur = stop; open = area;
+function show(stop: number, how: Url) {
+  const view = views[stop];
+  cur = stop;
   names.forEach((n, i) => (i === stop ? n.setAttribute('aria-current', 'page') : n.removeAttribute('aria-current')));
-  if (changed) { views.forEach((v) => v.classList.toggle('on', v === view)); type(view); backdrop(view, dir); document.title = view.dataset.title!; }
+  views.forEach((v) => { v.hidden = v !== view; });
+  document.title = view.dataset.title!;
   if (how !== 'none') history[how === 'push' ? 'pushState' : 'replaceState'](null, '', view.dataset.href!);
 }
 /** Drive to a place on the lap. `live` = still dragging. */
@@ -90,9 +46,7 @@ function drive(to: number, how: Url = 'replace', live = false) {
   if (!live) target = to;
   const i = wrap(Math.round(to));
   wake();
-  if (i === cur && !(open && !live)) return;
-  const dir = i === cur ? -1 : (((i - cur + N * 1.5) % N) - N / 2 > 0 ? 1 : -1);
-  show(i, '', dir, how);
+  if (i !== cur) show(i, how);
 }
 const go = (i: number, how: Url = 'push') => { const c = Math.round(target); drive(c + ((((i - c) % N) + N * 2 + 1) % N) - 1, how); };
 
@@ -132,11 +86,6 @@ function frame(dt: number): boolean {
   mapWindow.style.setProperty('--x', `${((phone ? 188 : 236) + 320 * e).toFixed(0)}px`);
   mapWindow.style.setProperty('--y', `${(66 + 114 * e).toFixed(0)}px`);
   mapWindow.style.setProperty('--cy', `${oy.toFixed(0)}px`);
-  dark.style.opacity = e.toFixed(2);
-  const text = clamp(1 - zoom * 2, 0, 1);
-  main.style.opacity = text.toFixed(2);
-  main.style.transform = `translateY(${(-16 * zoom).toFixed(1)}px)`;
-  main.style.visibility = text < 0.02 ? 'hidden' : '';
 
   // names
   names.forEach((n, i) => {
@@ -253,10 +202,8 @@ root.addEventListener('click', (e) => {
   if (!a || inPanel(e)) return;
   if (swallow) { e.preventDefault(); return; }       // the end of a drag is not a click
   if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-  if (a.dataset.go) { e.preventDefault(); if (open && Number(a.dataset.go) === cur) show(cur, '', -1, 'push'); else go(Number(a.dataset.go)); }
-  else if (a.dataset.open) { e.preventDefault(); show(cur, a.dataset.open, 1, 'push'); views.find((v) => v.dataset.view === open)?.querySelector<HTMLElement>('[data-back]')?.focus({ preventScroll: true }); }
-  else if (a.dataset.back !== undefined) { e.preventDefault(); show(cur, '', -1, 'push'); }
-  else if (a.dataset.logo !== undefined) { e.preventDefault(); if (open && cur === 0) show(0, '', -1, 'none'); go(0, 'none'); history.pushState(null, '', root.dataset.home!); document.title = root.dataset.homeTitle!; }
+  if (a.dataset.go) { e.preventDefault(); go(Number(a.dataset.go)); }
+  else if (a.dataset.logo !== undefined) { e.preventDefault(); go(0, 'none'); history.pushState(null, '', root.dataset.home!); document.title = root.dataset.homeTitle!; }
 });
 
 let sum = 0, quiet = 0, lastWheel = 0;
@@ -274,7 +221,7 @@ root.addEventListener('wheel', (e) => {
 
 document.addEventListener('keydown', (e) => {
   if (locked) return;
-  if (e.key === 'Escape') { if (buying()) { panel(false); buy.focus(); } else if (open) show(cur, '', -1, 'push'); return; }
+  if (e.key === 'Escape') { if (buying()) { panel(false); buy.focus(); } return; }
   if (buying() || e.metaKey || e.ctrlKey || e.altKey || (e.target as Element).closest('input')) return;
   const step = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 }[e.key];
   if (step) { e.preventDefault(); drive(Math.round(target) + step); }
@@ -284,26 +231,13 @@ root.addEventListener('focusin', (e) => {
   if (locked || !t.matches(':focus-visible')) return;
   zoomTo = t.closest('.nm') ? 1 : 0; wake();
 });
-root.addEventListener('pointerover', (e) => {
-  if (locked || e.pointerType === 'touch') return;
-  // pointing at an area (in the list or on the circuit) marks it on the circuit; pointing at a part spins the rotor
-  const a = (e.target as Element).closest<HTMLElement>('.il a, a.pt');
-  if (open) return;
-  if (a?.dataset.open) field.hot(a.dataset.open); else if (!a) field.hot(null);
-  if (a && !a.dataset.open && a !== spun) field.kick();
-  spun = a;
-});
-let spun: HTMLElement | null = null;
 
-function fromAddress(how: 'jump' | 'drive') {
-  const path = location.pathname.replace(/\.html$/, '').replace(/\/$/, ''), hash = location.hash.slice(1);
-  const area = views.find((v) => v.dataset.view && v.dataset.view === hash);
-  const i = area ? Number(area.dataset.stop) : Math.max(0, names.findIndex((n) => new URL(n.href).pathname === path));
-  if (how === 'drive' && i !== cur) go(i, 'none');
-  if (area || open) show(i, area ? hash : '', area ? 1 : -1, 'none');
-}
-window.addEventListener('popstate', () => fromAddress('drive'));
-window.addEventListener('resize', () => { size(); field.resize(); wake(); });
+window.addEventListener('popstate', () => {
+  const path = location.pathname.replace(/\.html$/, '').replace(/\/$/, '');
+  const i = Math.max(0, names.findIndex((n) => new URL(n.href).pathname === path));
+  if (i !== cur) go(i, 'none');
+});
+window.addEventListener('resize', () => { size(); wake(); });
 
 // ───────── the mark: the lines of "FSE" draw themselves once the page is up, and again when pointed at; near the pointer the mark leans toward it ─────────
 function scanS() {
@@ -323,9 +257,7 @@ function scanS() {
 
 // ───────── start ─────────
 size();
-field.resize();
-backdrop(views.find((v) => v.classList.contains('on'))!, 1);
-document.fonts?.ready.then(() => { widths.clear(); field.resize(); wake(); });
+document.fonts?.ready.then(() => { widths.clear(); wake(); });
 const begin = () => { setTimeout(scanS, 300); };
 const intro = document.querySelector<HTMLElement>('[data-intro]');
 if (locked && intro) {
@@ -337,7 +269,7 @@ if (locked && intro) {
     locked = false;
     html.classList.remove('opening', 'reveal');
     frame(0.016);
-    setTimeout(() => { zoomSpring = 34; zoomTo = 0; wake(); setTimeout(() => type(views.find((v) => v.classList.contains('on'))!), 180); begin(); }, hold);
+    setTimeout(() => { zoomSpring = 34; zoomTo = 0; wake(); begin(); }, hold);
   };
   const lapOnScreen = () => { const r = map.getBoundingClientRect(), s = r.width / 1000; return lap.map(([x, y]) => [r.left + x * s, r.top + y * s] as [number, number]); };
   import('./opening')
@@ -345,8 +277,6 @@ if (locked && intro) {
     .catch((err) => { console.error('opening failed', err); intro.remove(); land(0); });
 } else {
   intro?.remove();
-  if (location.hash) fromAddress('jump');
-  else type(views.find((v) => v.classList.contains('on'))!);
   wake();
   if (document.readyState === 'complete') begin(); else window.addEventListener('load', begin);
 }
