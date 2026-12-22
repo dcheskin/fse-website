@@ -1,15 +1,16 @@
 ---
-// "Purchase": the one button of the app and the two choices it opens. Both drive to a page of the app
-// (data-stop-link, handled in src/scripts/app.ts).
-import Arrow from './ArrowUp.astro';
+// "Purchase": the one button of the app and the two choices it opens, as plain words without a frame. Both drive to a page
+// of the app (data-stop-link, handled in src/scripts/app.ts). The words turn over in src/scripts/lag.ts.
 import { stops, stopIndex } from '../data/app';
 import { url } from '../lib/url';
 const choices = [{ name: 'Products', stop: stopIndex('store') }, { name: 'Services', stop: stopIndex('services') }];
 ---
-<button type="button" class="lz" data-buy aria-expanded="false" aria-controls="buy">
-  <span class="on">Purchase</span><span class="off">Close</span>
-</button>
 <div class="veil" hidden></div>
-<nav class="sh" id="buy" aria-label="Purchase" hidden>
-  {choices.map((c, i) => <a class="bx" style={`--i:${i}`} href={url(stops[c.stop].slug)} data-stop-link={c.stop} draggable="false">{c.name}<Arrow /></a>)}
-</nav>
+<div class="pk">
+  <button type="button" class="lz" data-buy aria-expanded="false" aria-controls="buy">
+    <span class="wd on">Purchase</span><span class="wd off">Close</span>
+  </button>
+  <nav class="sh" id="buy" aria-label="Purchase" hidden>
+    {choices.map((c) => <a class="bx" href={url(stops[c.stop].slug)} data-stop-link={c.stop} draggable="false"><span class="wd">{c.name}</span></a>)}
+  </nav>
+</div>

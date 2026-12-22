@@ -21,6 +21,7 @@
   --color-dusk: #4d7787;                  /* showcase: evening sky, until the painting has loaded */
   --color-heat: #ff6a1a;                  /* intro: glowing rotor */
   --color-ember: #ffc721;                 /* intro: rotor at peak heat (matches the last frame of the clip) */
+  --color-ice: #9fdcea;                   /* cyberlag: the cold edge of a split picture */
   --font-sans: "Barlow", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --ease-out: cubic-bezier(0.2, 0, 0, 1);
 }

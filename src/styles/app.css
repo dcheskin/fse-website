@@ -9,31 +9,30 @@
 .nv { position: relative; display: flex; justify-content: center; gap: 24px; padding: 24px; }
 .nm { display: grid; place-items: center; min-height: 44px; padding: 0 12px; font-size: 0.75rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; }
 .mw { display: none; }
-.up { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-/* The mark: "FSE" in thin strokes. */
-.sb { position: absolute; z-index: 30; left: 32px; top: 29px; width: 65px; height: 30px; color: var(--color-paper); }
+/* The mark: "FSE" in thin strokes. --mark is its height; the letters fill 88 of its 96 units, 4 below the top. */
+.app { --mark: 30px; --side: 32px; --top: 29px; }
+.sb { position: absolute; z-index: 30; left: var(--side); top: var(--top); width: calc(var(--mark) * 208 / 96); height: var(--mark); color: var(--color-paper); }
 .sk { display: block; width: 100%; height: 100%; overflow: visible; }
-.sk path { stroke-dasharray: 1; stroke-dashoffset: 0; }
 
-/* ── Purchase ── */
-/* same size as the button on atlasmotion.com: 12px type in a 28px box at 1440, growing with the window */
-.lz { position: absolute; z-index: 30; right: 32px; top: 44px; translate: 0 -50%; display: none; place-items: center; padding: 0.6em; border: 1px solid var(--color-paper); background: var(--color-paper); color: var(--color-on); font-size: clamp(0.75rem, 0.8333vw, 1rem); font-weight: 500; letter-spacing: -0.03em; line-height: 1; text-transform: uppercase; white-space: nowrap; cursor: pointer; transition: color 0.25s, background-color 0.25s, opacity 0.6s; }
-.js .lz { display: inline-grid; }
-.lz::after { content: ""; position: absolute; inset: -9px; }   /* 44px to tap */
-.lz span { grid-area: 1 / 1; }
+/* ── Purchase: words without a frame ── */
+/* Capitals exactly as tall as "FSE" and on the same line: 0.727 = height of a capital in Inter, 0.1365 = the space above it. */
+.pk { --size: calc(var(--mark) * 88 / 96 / 0.727); position: absolute; z-index: 30; right: var(--side); top: calc(var(--top) + var(--mark) * 4 / 96 - var(--size) * 0.1365); color: var(--color-paper); font-family: "Inter Tight", "Instrument Sans", system-ui, sans-serif; font-size: var(--size); font-weight: 600; letter-spacing: -0.03em; line-height: 1; transition: opacity 0.6s; }
+.lz { position: relative; display: none; justify-items: start; cursor: pointer; white-space: nowrap; }
+.js .lz { display: grid; }
+.lz::after { content: ""; position: absolute; inset: -8px -10px; }   /* 44px to tap */
+.wd { display: block; grid-area: 1 / 1; transition: opacity 0.25s; }
 .lz .off, .lz[aria-expanded="true"] .on { visibility: hidden; }
 .lz[aria-expanded="true"] .off { visibility: inherit; }
-.lz[aria-expanded="true"] { background: var(--color-ink); color: var(--color-paper); }
-@media (hover: hover) { .lz:hover { background: var(--color-ink); color: var(--color-paper); } }
-.veil { position: fixed; inset: 0; z-index: 26; background: color-mix(in srgb, var(--color-ink) 50%, transparent); animation: a-in 0.4s both; }
+.sh { display: grid; justify-items: start; white-space: nowrap; }
+.js .sh { position: absolute; left: 0; top: calc(100% + 0.42em); }
+.bx { display: block; padding: 0.15em 0; }
+@media (hover: hover) { .sh:has(.bx:hover) .bx:not(:hover) .wd { opacity: 0.4; } }
+/* While the picture plays, the real word waits under it. */
+.lag { position: absolute; max-width: none; pointer-events: none; }
+.lagging.wd, .lagging .sk { opacity: 0 !important; transition: none; }
+.js .app:not(.ready) :is(.sk, .lz .wd) { opacity: 0; transition: none; }
+.veil { position: fixed; inset: 0; z-index: 26; background: color-mix(in srgb, var(--color-ink) 72%, transparent); animation: a-in 0.4s both; }
 .veil.out { animation: a-out 0.4s both; }
-.sh { position: absolute; z-index: 28; right: 32px; top: 66px; width: 180px; display: grid; gap: 6px; }
-.sh.out { animation: a-out 0.25s both; }
-.sh .bx { animation: a-drop 0.35s var(--ez) calc(var(--i) * 60ms) both; }
-/* square button with a hairline, like the ones on atlasmotion.com */
-.bx { display: flex; align-items: center; justify-content: space-between; gap: 20px; height: 44px; padding: 0 14px; border: 1px solid color-mix(in srgb, var(--color-paper) 45%, transparent); background: var(--color-ink); color: var(--color-paper); font-size: 0.8125rem; font-weight: 500; letter-spacing: -0.02em; line-height: 1; text-transform: uppercase; transition: color 0.25s, background-color 0.25s, border-color 0.25s; }
-.bx svg { transition: transform 0.35s var(--ez); }
-@media (hover: hover) { .bx:hover { border-color: var(--color-paper); background: var(--color-paper); color: var(--color-on); } .bx:hover svg { transform: translate(2px, -2px); } }
 
 /* ── The moving version ── */
 .js .app-body { position: fixed; inset: 0; overflow: hidden; }
@@ -52,17 +51,13 @@
 .js .nm { position: absolute; left: 0; bottom: 0; color: var(--color-paper); padding: 0 10px; font-size: 0.96875rem; will-change: transform; }
 .js .sb { transition: opacity 0.4s, transform 0.5s var(--ez); transform: translate(var(--mx, 0), var(--my, 0)); }
 .js .sb:active { transform: translate(var(--mx, 0), var(--my, 0)) scale(0.95); }
-.js .sb:not(.on) .sk path { stroke-dashoffset: 1; }
-.js .sb.draw .sk path { animation: s-draw 0.8s cubic-bezier(0.65, 0, 0.35, 1) calc(var(--d, 0) * 70ms) both; }
-@keyframes s-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 
 @keyframes a-in { from { opacity: 0; } }
 @keyframes a-out { to { opacity: 0; } }
-@keyframes a-drop { from { opacity: 0; transform: translateY(-8px); } }
 
 /* ── The scroll story on Motorsport (specs/08-showcase.md). Moved by src/scripts/showcase.ts ── */
-.app[data-top="light"] :is(.sb, .lz, .sh), .app[data-low="light"] :is(.mw, .nv) { --color-paper: var(--color-bone); --color-ink: var(--color-night); --color-on: var(--color-night); }
-.sb, .nm, .mv path, .mv circle { transition: color 0.5s, stroke 0.5s, fill 0.5s; }
+.app[data-top="light"] :is(.sb, .pk, .veil), .app[data-low="light"] :is(.mw, .nv) { --color-paper: var(--color-bone); --color-ink: var(--color-night); --color-on: var(--color-night); }
+.sb, .pk, .nm, .mv path, .mv circle { transition: color 0.5s, stroke 0.5s, fill 0.5s; }
 .sc { padding: 96px 24px 24px; color: var(--color-bone); background: var(--color-night); font-weight: 500; }
 .sc canvas, .sc-grid, .sc-count, .sc-hint { display: none; }
 .sc-title { margin: 0 0 48px; font-size: clamp(2rem, 5vw, 5rem); line-height: 1; letter-spacing: -0.045em; text-wrap: balance; }
@@ -121,13 +116,11 @@
 .intro-skip { position: absolute; right: 20px; bottom: 16px; min-height: 44px; padding: 0 12px; font-size: 0.9375rem; color: rgb(255 255 255 / 0.8); cursor: pointer; transition: opacity 0.3s; }
 .intro.live .intro-skip { opacity: 0; pointer-events: none; }
 .opening .mw { visibility: hidden; }
-.opening .nv, .opening .lz { opacity: 0; }
+.opening .nv, .opening .pk { opacity: 0; }
 .opening .sb { opacity: 0; }
 
 @media (max-width: 700px) {
   .js .nv { bottom: 16px; }
-  .sb { left: 20px; top: 24px; width: 56px; height: 26px; }
-  .lz { right: 20px; top: 37px; }
-  .sh { right: 20px; top: 60px; }
+  .app { --mark: 26px; --side: 20px; --top: 24px; }
 }
 @media (prefers-reduced-motion: reduce) { .app *, .app *::before, .app *::after { animation-delay: 0ms !important; } }
