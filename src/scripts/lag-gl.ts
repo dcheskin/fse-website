@@ -109,7 +109,7 @@ float shine(vec4 s,vec2 p){ vec3 n=vec3(s.xy*2.-1.,0.); n.z=sqrt(max(0.,1.-dot(n
 float metal(vec4 s,vec2 p,bool old){
   float v=shine(s,p)*2.,w=2.;
   for(int i=0;i<4;i++){ vec2 q=p+px*vec2(i<2?float(i)*2.-1.:0.,i<2?0.:float(i)*2.-5.); vec4 m=g(q,old); float k=step(.5,m.a); v+=shine(m,q)*k; w+=k; }
-  return (min(v/w,1.1)+.34*dot(cInk,vec3(.33)))*mix(.62,1.,smoothstep(0.,.5,s.b));      // brighter where the page is dark
+  v=min(v/w,1.); return mix(v,1.,.3*dot(cInk,vec3(.33))*(1.-v))*mix(.62,1.,smoothstep(0.,.5,s.b));      // brighter where the page is dark
 }
 vec3 hot(float x){ x=clamp(x,0.,1.); vec3 c=mix(vec3(.05,.008,.02),cRed*.62,smoothstep(0.,.32,x)); c=mix(c,cHeat,smoothstep(.28,.56,x)); c=mix(c,cEmber,smoothstep(.54,.8,x)); return mix(c,vec3(1.,.97,.88),smoothstep(.8,1.,x)); }
 vec4 look(int pass,vec2 p,bool old){                       // premultiplied
