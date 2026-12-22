@@ -1,0 +1,21 @@
+---
+// The scroll story of the Motorsport stop (specs/08-showcase.md). The words are plain HTML; src/scripts/showcase.ts paints the
+// pictures behind them and moves everything with the scroll. Without JavaScript the words simply stand under each other.
+import { opening, scenes, section } from '../data/showcase';
+const two = (n: number) => String(n).padStart(2, '0');
+---
+<div class="sc" data-showcase>
+  <canvas class="sc-film" aria-hidden="true"></canvas>
+  <div class="sc-grid" aria-hidden="true"><i class="v" style="--p:9.6%"></i><i class="v" style="--p:21.7%"></i><i class="v" style="--p:78%"></i><i class="v" style="--p:90.2%"></i><i class="h" style="--p:33.3%"></i><i class="h" style="--p:66.2%"></i></div>
+  <canvas class="sc-art" aria-hidden="true"></canvas>
+  <div class="sc-open" data-at="0"><p class="sc-title">{opening.title}</p><p class="sc-hint" aria-hidden="true">{opening.hint}</p></div>
+  <div class="sc-count" aria-hidden="true"><b>01</b><span>{scenes.map((_, i) => <i class={i ? undefined : 'on'} />)}</span></div>
+  <p class="sc-name">— {section}</p>
+  {scenes.map((s, i) => (
+    <article class="sc-scene" data-at={i + 2} aria-label={`${two(i + 1)} ${s.label}`}>
+      <h2 class="sc-word">{s.word}</h2>
+      <p class="sc-label">{s.label.split(/(μ)/).map((t) => (t === 'μ' ? <span class="mu">μ</span> : t))}</p>
+      <p class="sc-text">{s.text}</p>
+    </article>
+  ))}
+</div>
