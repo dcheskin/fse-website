@@ -3,8 +3,8 @@
 Status: asked for by the owner on 2026-12-22. Built by an AI agent. References: a menu set in plain semibold words without frames (font: Inter, tight), and "Coin Flip" on recent.design (the idea only, not a copy).
 
 ## What you see
-- **Purchase** is a plain word: Inter Tight 600, no box. **FSE** is set in the same type, size and baseline, so the two read as one line, on every screen size (`.sb, .pk` in `app.css`, everything follows `--cap`). Products and Services open under it in the same type.
-- **Arrival (2.5 s)**: a drilled, vented brake disc spins in like a coin, freezes, tears, and on its last flip is "FSE" in metal, which shrinks into the corner and becomes the logo. Purchase turns in beside it.
+- **Purchase** is a plain word: Inter Tight 600, no box. Its capitals are exactly as tall as "FSE" and stand on the same line, on every screen size (`.pk` in `app.css`, everything follows `--mark`). Products and Services open under it in the same type.
+- **Arrival (2.5 s)**: a drilled, vented brake disc spins in like a coin, freezes, tears, and on its last flip is "FSE" in metal, which shrinks into the corner and becomes the thin logo. Purchase turns in beside it.
 - **Opening (0.7 s)**: Purchase flips over and its other side is Close; Products and Services flip in one after the other. Both can be clicked from the first moment. Closing is shorter.
 - **Pointing**: the logo does one coin flip, a word leans and slips.
 
