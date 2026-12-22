@@ -20,13 +20,13 @@
 .lz { position: relative; display: none; justify-items: start; cursor: pointer; white-space: nowrap; }
 .js .lz { display: grid; }
 .lz::after { content: ""; position: absolute; inset: -8px -10px; }   /* 44px to tap */
-.wd { display: block; grid-area: 1 / 1; transition: opacity 0.25s; }
+.wd { display: block; grid-area: 1 / 1; }   /* no fade here: the word must be back in the same frame the picture leaves */
 .lz .off, .lz[aria-expanded="true"] .on { visibility: hidden; }
 .lz[aria-expanded="true"] .off { visibility: inherit; }
 .sh { display: grid; justify-items: start; white-space: nowrap; }
 .js .sh { position: absolute; left: 0; top: calc(100% + 0.42em); }
-.bx { display: block; padding: 0.15em 0; }
-@media (hover: hover) { .sh:has(.bx:hover) .bx:not(:hover) .wd { opacity: 0.4; } }
+.bx { display: block; padding: 0.15em 0; transition: opacity 0.25s; }
+@media (hover: hover) { .sh:has(.bx:hover) .bx:not(:hover) { opacity: 0.4; } }
 /* While the picture plays, the real word waits under it. */
 .lag { position: absolute; max-width: none; pointer-events: none; }
 .lagging.wd, .lagging .sk { opacity: 0 !important; transition: none; }
