@@ -9,14 +9,14 @@
 .nv { position: relative; display: flex; justify-content: center; gap: 24px; padding: 24px; }
 .nm { display: grid; place-items: center; min-height: 44px; padding: 0 12px; font-size: 0.75rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; }
 .mw { display: none; }
-/* The mark: "FSE" in thin strokes. --mark is its height; the letters fill 88 of its 96 units, 4 below the top. */
-.app { --mark: 30px; --side: 32px; --top: 29px; }
-.sb { position: absolute; z-index: 30; left: var(--side); top: var(--top); width: calc(var(--mark) * 208 / 96); height: var(--mark); color: var(--color-paper); }
-.sk { display: block; width: 100%; height: 100%; overflow: visible; }
-
-/* ── Purchase: words without a frame ── */
-/* Capitals exactly as tall as "FSE" and on the same line: 0.727 = height of a capital in Inter, 0.1365 = the space above it. */
-.pk { --size: calc(var(--mark) * 88 / 96 / 0.727); position: absolute; z-index: 30; right: var(--side); top: calc(var(--top) + var(--mark) * 4 / 96 - var(--size) * 0.1365); color: var(--color-paper); font-family: "Inter Tight", "Instrument Sans", system-ui, sans-serif; font-size: var(--size); font-weight: 600; letter-spacing: -0.03em; line-height: 1; transition: opacity 0.6s; }
+/* The top line: "FSE" on the left, Purchase on the right, one typeface, one size, one baseline. No frames.
+   --cap is the height of a capital; 0.727 = that height in Inter, 0.1365 = the space above it. */
+.app { --cap: 27.5px; --side: 32px; --top: 30px; }
+.sb, .pk { --size: calc(var(--cap) / 0.727); position: absolute; z-index: 30; top: calc(var(--top) - var(--size) * 0.1365); color: var(--color-paper); font-family: "Inter Tight", "Instrument Sans", system-ui, sans-serif; font-size: var(--size); font-weight: 600; letter-spacing: -0.03em; line-height: 1; white-space: nowrap; }
+.sb { left: var(--side); }
+.sb::after { content: ""; position: absolute; inset: -8px -10px; }   /* 44px to tap */
+.sk { display: block; }
+.pk { right: var(--side); transition: opacity 0.6s; }
 .lz { position: relative; display: none; justify-items: start; cursor: pointer; white-space: nowrap; }
 .js .lz { display: grid; }
 .lz::after { content: ""; position: absolute; inset: -8px -10px; }   /* 44px to tap */
@@ -121,6 +121,6 @@
 
 @media (max-width: 700px) {
   .js .nv { bottom: 16px; }
-  .app { --mark: 26px; --side: 20px; --top: 24px; }
+  .app { --cap: 24px; --side: 20px; --top: 25px; }
 }
 @media (prefers-reduced-motion: reduce) { .app *, .app *::before, .app *::after { animation-delay: 0ms !important; } }

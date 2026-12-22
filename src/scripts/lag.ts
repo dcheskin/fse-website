@@ -13,21 +13,16 @@ const PI = Math.PI;
 
 // ───────── shapes ─────────
 /** Text exactly as the page sets it: every letter is placed where the browser put it, so kerning and spacing are the same. */
-function wordShape(el: HTMLElement): { shape: Shape; x: number; y: number } {
+function wordShape(el: HTMLElement, detail?: number): { shape: Shape; x: number; y: number } {
   const css = getComputedStyle(el), size = parseFloat(css.fontSize), node = el.firstChild as Text, text = node.data, box = el.getBoundingClientRect(), r = document.createRange();
   const xs = Array.from(text, (_, i) => { r.setStart(node, i); r.setEnd(node, i + 1); return r.getBoundingClientRect(); });
-  const w = Math.ceil(xs[xs.length - 1].right - box.left + 1), top = xs[0].top - box.top, h = Math.ceil(size * 1.24), scale = size > 34 ? 4 : 5;
+  const w = Math.ceil(xs[xs.length - 1].right - box.left + 1), top = xs[0].top - box.top, h = Math.ceil(size * 1.24), scale = detail ?? (size > 34 ? 4 : 5);
   const s = shape(w, h, (c) => {
     c.font = `${css.fontWeight} ${size}px ${css.fontFamily}`; c.textBaseline = 'alphabetic';
     const m = c.measureText('H'), lines = m.fontBoundingBoxAscent + m.fontBoundingBoxDescent, base = m.fontBoundingBoxAscent + (xs[0].height - lines) / 2;
     [...text].forEach((ch, i) => c.fillText(ch, xs[i].left - box.left, base));
   }, { scale, depth: size * 0.3, bevel: size * 0.028 });
   return { shape: s, x: box.left + w / 2, y: box.top + top + h / 2 };
-}
-function markShape(svg: SVGSVGElement): { shape: Shape; x: number; y: number } {
-  const box = svg.getBoundingClientRect(), v = svg.viewBox.baseVal, k = Math.min(box.width / v.width, box.height / v.height), w = Math.ceil(v.width * k), h = Math.ceil(v.height * k);
-  const s = shape(w, h, (c) => { c.scale(k, k); c.translate(-v.x, -v.y); c.lineWidth = 7; svg.querySelectorAll('path').forEach((p) => c.stroke(new Path2D(p.getAttribute('d')!))); }, { scale: 7, depth: 6, bevel: 0.35 });
-  return { shape: s, x: box.left + (box.width - v.width * k) / 2 + w / 2, y: box.top + (box.height - v.height * k) / 2 + h / 2 };
 }
 /** A drilled, vented brake disc with its hat: what the shop is known for, and round like a coin. */
 function rotorShape(d: number): Shape {
@@ -219,7 +214,7 @@ export type Lag = ReturnType<typeof cyberlag>;
 export function cyberlag(root: HTMLElement) {
   const gl = renderer(); if (!gl) return undefined;
   const $ = (s: string) => root.querySelector<HTMLElement>(s)!;
-  const logo = $('.sb'), svg = logo.querySelector('svg')!, menu = $('.pk'), on = $('.lz .on'), off = $('.lz .off'), items = Array.from(root.querySelectorAll<HTMLElement>('.sh .wd'));
+  const logo = $('.sb'), fse = $('.sk'), menu = $('.pk'), on = $('.lz .on'), off = $('.lz .off'), items = Array.from(root.querySelectorAll<HTMLElement>('.sh .wd'));
   const at = (el: Element) => el.getBoundingClientRect();
   let disc: Shape | undefined, mark: Placed | undefined, key = '';
   const words = new Map<HTMLElement, Shape>();
@@ -228,9 +223,10 @@ export function cyberlag(root: HTMLElement) {
   const left = new Stage(gl, logo, () => { const r = at(logo); return { x: r.left - Math.min(20, rest().x), y: r.top - rest().y, w: 250, h: 190 }; });
   const right = new Stage(gl, menu, () => { const r = at(menu), x = r.left - 44; return { x, y: 0, w: innerWidth - x, h: r.top + 210 }; });
   /** shapes are made once per size, in place, and only again when the text size changes */
-  const check = () => { const k = `${getComputedStyle(on).fontSize} ${at(svg).width}`; if (k !== key) { key = k; words.clear(); mark = undefined; disc = undefined; } };
-  const theMark = (): Placed => { check(); const m = markShapeCached(); return local(m, left.origin); };
-  const markShapeCached = () => { if (!mark) mark = markShape(svg); const b = at(svg); return { shape: mark.shape, x: b.left + b.width / 2, y: b.top + b.height / 2 }; };
+  const check = () => { const k = `${getComputedStyle(on).fontSize} ${at(fse).width}`; if (k !== key) { key = k; words.clear(); mark = undefined; disc = undefined; } };
+  /** finer than the other words: it is shown twice as large while it arrives */
+  const theMark = (): Placed => { check(); mark ??= wordShape(fse, 6); const b = at(fse); return local({ shape: mark.shape, x: b.left + mark.shape.w / 2, y: b.top + markTop() + mark.shape.h / 2 }, left.origin); };
+  const markTop = () => { const r = document.createRange(); r.selectNodeContents(fse); return r.getBoundingClientRect().top - at(fse).top; };
   const word = (el: HTMLElement): Placed => {
     check(); let s = words.get(el), p: Placed;
     if (!s) { p = wordShape(el); words.set(el, (s = p.shape)); } else { const b = at(el), r = document.createRange(); r.selectNodeContents(el); p = { shape: s, x: b.left + s.w / 2, y: r.getBoundingClientRect().top + s.h / 2 }; }
