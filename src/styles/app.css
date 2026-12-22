@@ -49,7 +49,7 @@
 .mv .sd { fill: var(--color-ink); stroke: var(--color-paper); stroke-width: 0; }
 .mv .cr { fill: var(--color-mark); stroke: var(--color-ink); }
 .js .nv { position: absolute; left: 0; right: 0; bottom: 22px; height: 150px; z-index: 6; padding: 0; display: block; transition: opacity 0.7s; }
-.js .nm { position: absolute; left: 0; bottom: 0; padding: 0 10px; font-size: 0.96875rem; will-change: transform; }
+.js .nm { position: absolute; left: 0; bottom: 0; color: var(--color-paper); padding: 0 10px; font-size: 0.96875rem; will-change: transform; }
 .js .sb { transition: opacity 0.4s, transform 0.5s var(--ez); transform: translate(var(--mx, 0), var(--my, 0)); }
 .js .sb:active { transform: translate(var(--mx, 0), var(--my, 0)) scale(0.95); }
 .js .sb:not(.on) .sk path { stroke-dashoffset: 1; }
@@ -59,6 +59,58 @@
 @keyframes a-in { from { opacity: 0; } }
 @keyframes a-out { to { opacity: 0; } }
 @keyframes a-drop { from { opacity: 0; transform: translateY(-8px); } }
+
+/* ── The scroll story on Motorsport (specs/08-showcase.md). Moved by src/scripts/showcase.ts ── */
+.app[data-top="light"] :is(.sb, .lz, .sh), .app[data-low="light"] :is(.mw, .nv) { --color-paper: var(--color-bone); --color-ink: var(--color-night); --color-on: var(--color-night); }
+.sb, .nm, .mv path, .mv circle { transition: color 0.5s, stroke 0.5s, fill 0.5s; }
+.sc { padding: 96px 24px 24px; color: var(--color-bone); background: var(--color-night); font-weight: 500; }
+.sc canvas, .sc-grid, .sc-count, .sc-hint { display: none; }
+.sc-title { margin: 0 0 48px; font-size: clamp(2rem, 5vw, 5rem); line-height: 1; letter-spacing: -0.045em; text-wrap: balance; }
+.sc-scene { margin-block: 32px; max-width: 34em; }
+.sc-word { margin: 0; font-size: 3rem; font-weight: 500; line-height: 1; letter-spacing: -0.045em; text-transform: uppercase; }
+.sc-label { text-transform: uppercase; }
+.sc-label .mu { text-transform: none; }
+.js .view { position: absolute; inset: 0; }
+.js .sc { --x: 13.8%; position: absolute; inset: 0; padding: 0; overflow: hidden; background: var(--color-night); }
+.js .sc-film { background: linear-gradient(var(--color-dusk), var(--color-night)); }
+.js .sc > * { position: absolute; margin: 0; pointer-events: none; }
+.js .sc canvas { display: block; inset: 0; width: 100%; height: 100%; }
+.js .sc-art { opacity: 0; }
+.js .sc-grid { display: block; inset: 0; opacity: 0; }
+.sc-grid i { position: absolute; border: 0 solid var(--color-rule); }
+.sc-grid .v { left: var(--p); top: 0; bottom: 0; width: 0.75vw; border-width: 0 1px; }
+.sc-grid .h { top: var(--p); left: 0; right: 0; height: 0.75vw; border-width: 1px 0; }
+.js .sc-open { left: 32px; right: 32px; bottom: 218px; transform: translateY(var(--y, 0)); }
+.js .sc-title { margin: 0; max-width: 11em; font-size: min(5.6vw, 9.4vh); }
+.js .sc-hint { display: block; position: absolute; right: 0; bottom: 0.4em; font-size: 0.8125rem; letter-spacing: -0.02em; text-transform: uppercase; }
+.sc-hint::after { content: ""; display: block; width: 1px; height: 44px; margin: 10px auto 0; background: currentColor; transform-origin: top; animation: sc-hint 2.2s var(--ez) infinite; }
+@keyframes sc-hint { 0% { transform: scaleY(0); } 55% { transform: scaleY(1); transform-origin: top; } 56% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
+.js .sc-count { display: block; left: var(--x); top: 13.2%; opacity: 0; font-size: clamp(2rem, 2.5vw, 3rem); line-height: 1; letter-spacing: -0.05em; }
+.sc-count b { font-weight: 500; font-variant-numeric: tabular-nums; }
+.sc-count span { display: flex; gap: 1.25rem; margin-top: 1.4rem; }
+.sc-count i { width: 9px; height: 9px; border: 1px solid currentColor; border-radius: 9px; transition: background-color 0.3s; }
+.sc-count .on { background: currentColor; }
+.js .sc-name { left: 24.5%; top: 13.2%; width: 4.2em; opacity: 0; font-size: clamp(2rem, 2.35vw, 2.875rem); line-height: 0.86; letter-spacing: -0.05em; text-align: right; }
+.js .sc-scene { inset: 0; max-width: none; opacity: 0; visibility: hidden; }
+.js .sc-scene > * { position: absolute; margin: 0; }
+.js .sc-word { right: 13.4%; bottom: 196px; font-size: min(12.4vw, 23vh); line-height: 0.72; letter-spacing: -0.055em; transform: translateY(var(--y, 0)); }
+.js .sc-label { left: 79.6%; top: 13.6%; max-width: 9.5em; font-size: clamp(0.9375rem, 1vw, 1.25rem); line-height: 1.15; letter-spacing: -0.03em; }
+.js .sc-text { left: var(--x); bottom: max(196px, 24%); width: 14.5em; font-size: clamp(1rem, 1.06vw, 1.3125rem); line-height: 1.16; letter-spacing: -0.03em; transform: translateY(calc(var(--y, 0px) * -0.35)); }
+.js :is(.sc-title, .sc-word) { opacity: calc(1 - var(--lap, 0)); }
+@media (max-aspect-ratio: 9/10) {
+  .js .sc { --x: 20px; }
+  .js .sc-open { left: 20px; right: 20px; bottom: 210px; }
+  .js .sc-title { max-width: 9.5em; font-size: min(11.4vw, 6.4vh); }
+  .js .sc-hint { display: none; }
+  .js .sc-count { top: 86px; }
+  .js .sc-name { left: auto; right: 20px; top: 86px; }
+  .js .sc { --w: min(22vw, 11vh); --m: 57%; --t: calc(var(--m) + var(--w) * 0.74 + 14px); }
+  .js .sc-word { left: 17px; right: auto; bottom: auto; top: var(--m); font-size: var(--w); }
+  .js .sc-label { left: 20px; top: var(--t); max-width: none; font-size: 0.9375rem; }
+  .js .sc-text { bottom: auto; top: calc(var(--t) + 22px); width: min(25em, calc(100% - 40px)); font-size: 0.9375rem; line-height: 1.2; }
+  .js :is(.sc-label, .sc-text) { opacity: calc(1 - var(--lap, 0)); }
+}
+@media (max-aspect-ratio: 9/10) and (max-height: 740px) { .js .sc { --m: 53.5%; } }
 
 /* ── Opening (home page, once per visit). Drawn in src/scripts/opening.ts ── */
 .intro { position: fixed; inset: 0; z-index: 80; display: none; background: black; }

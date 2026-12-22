@@ -1,4 +1,4 @@
-"""Car render. blender -b -P scene.py -- --npz body.npz --env env.npy --shots drive:0-47,zoom:0-47 --w 1920 --h 1080 --spp 96 --out dir [--gpu] [--solid]"""
+"""Car render. blender -b -P scene.py -- --npz body.npz --env env.npy --shots drive:0-31,zoom:0-39 --w 1920 --h 1080 --spp 96 --out dir [--gpu] [--solid]"""
 import bpy, sys, math, os, numpy as np
 from mathutils import Matrix, Vector
 A = sys.argv[sys.argv.index("--")+1:]; arg = lambda k, d=None: A[A.index(k)+1] if k in A else d
@@ -68,7 +68,7 @@ sl = bpy.data.lights.new("sun", "SUN"); sl.energy = float(arg("--sun", 3.4)); sl
 az, el = math.radians(62), math.radians(13); frm = Vector((-math.sin(az)*math.cos(el), -math.cos(az)*math.cos(el), math.sin(el))); so.rotation_euler = frm.to_track_quat("Z", "Y").to_euler()
 bpy.ops.mesh.primitive_plane_add(size=200); g = bpy.context.object; g.data.materials.append(mat("road", (.085, .080, .080), .75)); g.is_shadow_catcher = "--solid" not in A
 # ------------------------------------------------ choreography
-ND, NZ = 48, 48
+ND, NZ = 32, 40
 cd = bpy.data.cameras.new("cam"); cam = bpy.data.objects.new("cam", cd); sc.collection.objects.link(cam); sc.camera = cam; cd.sensor_width = 36; cd.sensor_fit = "HORIZONTAL"; cd.clip_start = .05
 P0, T0 = Vector((1.36, -9.6, 1.02)), Vector((1.36, 0, .93)); HF0 = math.radians(43 if not PORT else 34)
 P1, T1 = Vector((-.02, -2.35, .345)), Vector((0, -.80, .327)); HF1 = math.radians(43 if not PORT else 26)

@@ -22,7 +22,7 @@ export function runOpening(intro: HTMLElement, { lapOnScreen, land }: Hooks): vo
   const html = document.documentElement;
   const canvas = intro.querySelector('canvas')!, video = intro.querySelector('video')!, skipBtn = intro.querySelector('button')!;
   const ctx = canvas.getContext('2d')!;
-  const css = getComputedStyle(html);
+  const css = getComputedStyle(document.querySelector('.mw') ?? html);     // the colours the menu has on the page underneath
   const rgb = (name: string) => { const h = css.getPropertyValue(name).trim(); const full = h.length === 4 ? h.replace(/[^#]/g, '$&$&') : h; return [1, 3, 5].map((i) => parseInt(full.slice(i, i + 2), 16)); };
   const HEAT = rgb('--color-heat'), BRAND = rgb('--color-brand'), MARK = rgb('--color-mark'), INK = rgb('--color-ink'), PAPER = rgb('--color-paper'), WHITE = [255, 255, 255];
   const mix = (a: number[], b: number[], t: number) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
@@ -72,7 +72,7 @@ export function runOpening(intro: HTMLElement, { lapOnScreen, land }: Hooks): vo
     ctx.lineJoin = ctx.lineCap = 'round';
     const halo = 1 - soft(span(u, 0, 0.8));
     if (halo > 0) for (let j = 1; j <= 5; j++) { ctx.strokeStyle = `rgb(255 255 255 / ${0.022 * halo})`; ctx.lineWidth = width + j * j * 2.2; ctx.stroke(); }
-    // white on the black, black on the grey page: the line changes colour where the black lifts
+    // white on the black, the menu's own colour on the page: the line changes where the black lifts
     if (open < 1) {
       const g = ctx.createLinearGradient(0, edge, 0, edge + H * 0.65);
       for (let j = 0; j <= 12; j++) g.addColorStop(j / 12, color(mix(PAPER, WHITE, soft(span(soft(j / 12), 0.2, 0.5)))));

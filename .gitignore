@@ -13,3 +13,6 @@ npm-debug.log*
 .DS_Store
 .vscode/*
 !.vscode/extensions.json
+
+# Python
+__pycache__/

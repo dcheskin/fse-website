@@ -2,6 +2,7 @@
 // next page. At rest you see only the piece of track around you; point at it (or drag it) and the view zooms
 // out to the whole lap. Physics: two springs, one for the position on the lap, one for the zoom.
 import { lap, stopsAt, STEPS, lapPath } from '../lib/circuit';
+import type { showcase as Showcase } from './showcase';
 
 const html = document.documentElement;
 const root = document.querySelector<HTMLElement>('[data-app]')!;
@@ -31,6 +32,26 @@ let hover = -1, locked = html.classList.contains('opening');
 let camX: number | undefined, camY = 0;
 const grow = dots.map(() => 0);
 
+// ───────── the scroll story on Motorsport (src/scripts/showcase.ts, loaded on its own) ─────────
+let story: ReturnType<typeof Showcase> | undefined, fromEnd = false, settled = 0;
+const tone = (top: string, low: string) => { root.dataset.top = top; root.dataset.low = low; };
+/** Scroll by `delta` px inside the story. False = nothing left in that direction, so the page may change. */
+function tell(delta: number): boolean {
+  if (cur !== 0 || Math.round(target) % N !== 0 || !story) return false;
+  if (!story.done(delta)) { story.push(delta); settled = performance.now(); return true; }
+  return delta < 0 || performance.now() - settled < 700;      // the push that reached the end does not also change the page; there is nothing before the start
+}
+let asked: Promise<unknown> | undefined;                       // fetched the first time Motorsport is on screen
+const loadStory = () => (asked ??= import('./showcase').then(({ showcase }) => {
+  story = showcase($('[data-showcase]'), still, {
+    tone,
+    // the dot rolls along the track while the story plays
+    progress: (part) => { if (cur !== 0 || drag || Math.abs(target - Math.round(target / N) * N) > 0.45) return; const to = Math.round(target / N) * N + part * 0.42; if (Math.abs(to - target) > 0.0005) { target = to; wake(); } },
+  });
+  if (cur === 0) { story.enter(fromEnd); fromEnd = false; }
+  return story;
+}).catch((err) => { console.error('showcase failed', err); }));
+
 // ───────── pages ─────────
 type Url = 'push' | 'replace' | 'none';
 function show(stop: number, how: Url) {
@@ -39,6 +60,8 @@ function show(stop: number, how: Url) {
   names.forEach((n, i) => (i === stop ? n.setAttribute('aria-current', 'page') : n.removeAttribute('aria-current')));
   views.forEach((v) => { v.hidden = v !== view; });
   document.title = view.dataset.title!;
+  if (stop === 0) { tone('light', 'light'); if (story) { story.enter(fromEnd); fromEnd = false; } else void loadStory(); }
+  else { story?.leave(); fromEnd = false; tone('', ''); }
   if (how !== 'none') history[how === 'push' ? 'pushState' : 'replaceState'](null, '', view.dataset.href!);
 }
 /** Drive to a place on the lap. `live` = still dragging. */
@@ -48,7 +71,7 @@ function drive(to: number, how: Url = 'replace', live = false) {
   wake();
   if (i !== cur) show(i, how);
 }
-const go = (i: number, how: Url = 'push') => { const c = Math.round(target); drive(c + ((((i - c) % N) + N * 2 + 1) % N) - 1, how); };
+const go = (i: number, how: Url = 'push') => { if (i === 0 && cur === 0) story?.rewind(); const c = Math.round(target); drive(c + ((((i - c) % N) + N * 2 + 1) % N) - 1, how); };
 
 // ───────── frame ─────────
 const lapAt = (f: number) => { const a = ((f % N) + N) % N, i = Math.floor(a); return marks[i] + (marks[i + 1] - marks[i]) * (a - i); };
@@ -56,7 +79,7 @@ const point = (k: number) => { const i = Math.floor(k), a = lap[((i % STEPS) + S
 const line = (from: number, to: number) => { let p = ''; for (let j = Math.ceil(from); j <= to; j++) { const g = lap[((j % STEPS) + STEPS) % STEPS]; p += `${p ? 'L' : 'M'}${g[0]} ${g[1]}`; } return p || 'M0 0'; };
 const scaleAt = (w: number) => (phone ? 0.56 * (0.31 / 0.56) ** w : 0.66 * (0.43 / 0.66) ** w);
 
-let raf = 0, last = 0;
+let raf = 0, last = 0, shown = 0;
 function wake() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }
 function tick(now: number) {
   raf = 0;
@@ -86,6 +109,7 @@ function frame(dt: number): boolean {
   mapWindow.style.setProperty('--x', `${((phone ? 188 : 236) + 320 * e).toFixed(0)}px`);
   mapWindow.style.setProperty('--y', `${(66 + 114 * e).toFixed(0)}px`);
   mapWindow.style.setProperty('--cy', `${oy.toFixed(0)}px`);
+  if (e !== shown) { shown = e; root.style.setProperty('--lap', e.toFixed(2)); }      // big words step back while the whole lap is open
 
   // names
   names.forEach((n, i) => {
@@ -150,17 +174,22 @@ sheet.addEventListener('click', (e) => {
   go(Number(a.dataset.stopLink));
 });
 
+/** The neighbouring page; scrolling back into Motorsport opens the story at its end. */
+function turn(dir: 1 | -1) { const to = Math.round(target) + dir; fromEnd = dir < 0 && wrap(to) === 0; drive(to); }
+
 // ───────── input ─────────
-type Drag = { x: number; y: number; far: number; from: number; nav: boolean; track: boolean; moved: boolean; v: number; t: number; lx: number };
+type Drag = { x: number; y: number; ly: number; vy: number; told: boolean; far: number; from: number; nav: boolean; track: boolean; moved: boolean; v: number; t: number; lx: number };
 let drag: Drag | null = null, swallow = false;
+const SWIPE = 2.6;                           // story px per finger px
 const inPanel = (e: Event) => (e.target as Element).closest('.sh,.veil,.lz');
 
 root.addEventListener('pointerdown', (e) => {
   swallow = false;
   if (locked || inPanel(e) || !e.isPrimary || e.button) return;
   const nav = e.clientY > H - (zoom > 0.5 ? 74 : 184);
-  drag = { x: e.clientX, y: e.clientY, far: 0, from: target, nav, track: zoom > 0.9 && under(e.clientX, e.clientY, 80)[1] < 34, moved: false, v: 0, t: performance.now(), lx: e.clientX };
+  drag = { x: e.clientX, y: e.clientY, ly: e.clientY, vy: 0, told: false, far: 0, from: target, nav, track: zoom > 0.9 && under(e.clientX, e.clientY, 80)[1] < 34, moved: false, v: 0, t: performance.now(), lx: e.clientX };
   if (nav && e.pointerType === 'touch') zoomTo = 1;
+  story?.grip(true);
   wake();
 });
 window.addEventListener('pointermove', (e) => {
@@ -175,7 +204,10 @@ window.addEventListener('pointermove', (e) => {
   }
   const d = drag, now = performance.now();
   d.far = Math.max(d.far, Math.hypot(e.clientX - d.x, e.clientY - d.y));
-  d.v = d.v * 0.6 + ((e.clientX - d.lx) / Math.max(6, now - d.t)) * 0.4; d.t = now; d.lx = e.clientX;
+  d.v = d.v * 0.6 + ((e.clientX - d.lx) / Math.max(6, now - d.t)) * 0.4;
+  // a finger (or the mouse) pulling up plays the story
+  if (!d.nav && !d.track && cur === 0 && (d.told || (d.far > 8 && Math.abs(e.clientY - d.y) > Math.abs(e.clientX - d.x)))) { const dy = (d.ly - e.clientY) * SWIPE; if (dy && tell(dy)) d.told = true; d.vy = d.vy * 0.6 + (dy / Math.max(6, now - d.t)) * 0.4; }
+  d.t = now; d.lx = e.clientX; d.ly = e.clientY;
   if (d.far > 5 && (d.track || d.nav)) {
     d.moved = true;
     target = d.track ? pageAt(under(e.clientX, e.clientY, 50)[0]) : d.from - (e.clientX - d.x) / gap;
@@ -190,9 +222,10 @@ const release = (e: PointerEvent) => {
   if (d.nav && e.pointerType === 'touch') setTimeout(() => { if (!drag) { zoomTo = 0; wake(); } }, still ? 0 : 900);
   swallow = d.far > 8;
   if (d.moved) { drive(Math.round(target - (d.track || e.type === 'pointercancel' ? 0 : clamp((d.v * 130) / gap, -1, 1)))); return; }
+  if (d.told) { if (Math.abs(d.vy) > 0.4) tell(clamp(d.vy * 160, -700, 700)); return; }
   if (e.type === 'pointercancel') return;
   const dx = e.clientX - d.x, dy = e.clientY - d.y, v = Math.abs(dx) > Math.abs(dy) ? dx : dy;
-  if (Math.abs(v) > 40) drive(Math.round(target) + (v < 0 ? 1 : -1));
+  if (Math.abs(v) > 40 && !(v === dy && v > 0 && cur === 0)) turn(v < 0 ? 1 : -1);
 };
 window.addEventListener('pointerup', release);
 window.addEventListener('pointercancel', release);
@@ -212,19 +245,27 @@ root.addEventListener('wheel', (e) => {
   e.preventDefault();
   if (locked || buying()) return;
   const now = performance.now();
-  if (now - lastWheel > 180) sum = 0;
+  const fresh = now - lastWheel > 180;
+  if (fresh) sum = 0;
   lastWheel = now;
   if (now < quiet) return;
+  const px = e.deltaY * (e.deltaMode === 1 ? 18 : e.deltaMode === 2 ? H : 1);
+  if (!drag) story?.grip(false);
+  if (Math.abs(e.deltaY) >= Math.abs(e.deltaX) && tell(clamp(px, -260, 260))) { sum = 0; return; }
   sum += Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-  if (Math.abs(sum) > 50) { drive(Math.round(target) + (sum > 0 ? 1 : -1)); sum = 0; quiet = now + 900; }
+  if (Math.abs(sum) > 50) { turn(sum > 0 ? 1 : -1); sum = 0; quiet = now + 900; }
 }, { passive: false });
 
 document.addEventListener('keydown', (e) => {
   if (locked) return;
   if (e.key === 'Escape') { if (buying()) { panel(false); buy.focus(); } return; }
   if (buying() || e.metaKey || e.ctrlKey || e.altKey || (e.target as Element).closest('input')) return;
-  const step = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 }[e.key];
-  if (step) { e.preventDefault(); drive(Math.round(target) + step); }
+  const step = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, ' ': 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 }[e.key] as 1 | -1 | undefined;
+  if (!step || (e.key === ' ' && (e.target as Element).closest('a,button'))) return;
+  e.preventDefault();
+  const sideways = e.key === 'ArrowRight' || e.key === 'ArrowLeft';
+  if (!sideways && cur === 0 && story) { if (!story.done(step)) return story.step(step); if (step < 0) return; }
+  turn(step);
 });
 root.addEventListener('focusin', (e) => {
   const t = e.target as Element;
@@ -257,6 +298,7 @@ function scanS() {
 
 // ───────── start ─────────
 size();
+if (cur === 0) { tone('light', 'light'); void loadStory(); }
 document.fonts?.ready.then(() => { widths.clear(); wake(); });
 const begin = () => { setTimeout(scanS, 300); };
 const intro = document.querySelector<HTMLElement>('[data-intro]');
@@ -281,3 +323,4 @@ if (locked && intro) {
   if (document.readyState === 'complete') begin(); else window.addEventListener('load', begin);
 }
 (window as unknown as { __fse?: boolean }).__fse = true;
+if (import.meta.env.DEV || new URLSearchParams(location.search).has('shot')) void loadStory().then((s) => { (window as unknown as { __story?: unknown }).__story = s; });   // screenshots jump to a scene
