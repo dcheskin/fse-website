@@ -33,7 +33,6 @@ const current = stops[at];
 const title = Astro.props.title ?? current.docTitle;
 const canonical = intro ? new URL(url('/'), Astro.site).href.replace(/\/?$/, '/') : new URL(url(current.slug), Astro.site).href;
 const no = (n: number) => String(n + 1).padStart(2, '0');
-const hours = site.hours[0];
 const ring = 10 / kmPerPoint;   // 10 km around the shop, in points of the height map
 const external = { target: '_blank', rel: 'noopener' };
 ---
@@ -174,7 +173,6 @@ const external = { target: '_blank', rel: 'noopener' };
           <path pathLength="1" style="--d:4" d="M144 7.5H196" /><path pathLength="1" style="--d:5" d="M196 48H144" /><path pathLength="1" style="--d:6" d="M144 88.5H196" />
         </svg>
       </a>
-      <p class="inf">{site.address.city}, {site.address.region}<i></i>{hours.days} {hours.time}</p>
       <Purchase />
     </div>
     <script>

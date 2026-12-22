@@ -39,7 +39,6 @@
 .il.plain a { padding: 0; font-size: inherit; font-weight: 400; letter-spacing: inherit; text-transform: none; }
 .il.big a { align-items: baseline; gap: 12px; padding: 11px 0; font-size: 1.5rem; letter-spacing: -0.02em; line-height: 1.2; }
 .il small { font-size: 0.75rem; font-weight: 500; letter-spacing: 0.08em; color: var(--color-mute); }
-.inf { display: none; }
 .back { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-bottom: 6px; font-size: 0.75rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-mute); }
 .back svg, .up { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .back svg { transition: transform 0.4s var(--ez); }
@@ -126,8 +125,6 @@
 .sc { left: 36px; display: flex; justify-content: space-between; width: calc(var(--km) * var(--s, 1) * 1px); padding-top: 12px; }
 .sc i { position: absolute; left: 0; right: 0; top: 0; height: 6px; border: 1px solid var(--color-mute); border-top: 0; }
 .sc span:last-child { translate: 50% 0; white-space: nowrap; }
-.js .inf { display: flex; position: absolute; z-index: 30; left: 50%; top: 22px; height: 44px; translate: -50% 0; align-items: center; gap: 12px; font-size: 0.75rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; color: var(--color-mute); transition: opacity 0.6s; }
-.inf i { width: 3px; height: 3px; border-radius: 3px; background: currentColor; }
 .js .view { position: absolute; z-index: 4; inset: auto 0 196px; padding: 0 32px; visibility: hidden; pointer-events: none; }
 .js .view.on { visibility: inherit; pointer-events: auto; }
 .js main { position: absolute; inset: 0; z-index: 4; pointer-events: none; will-change: transform, opacity; }
@@ -176,10 +173,9 @@
 .opening .an { opacity: 0 !important; }
 .opening main, .opening .view.on { visibility: hidden; }
 .opening .mw { visibility: hidden; }
-.opening .nv, .opening .lz, .opening .inf { opacity: 0; }
+.opening .nv, .opening .lz { opacity: 0; }
 .opening .sb { opacity: 0; }
 
-@media (max-width: 900px) { .js .inf { display: none; } }
 @media (max-width: 700px) {
   .shade::before { display: none; }
   .sc, .pt.w { display: none; }
