@@ -1,17 +1,16 @@
 ---
-// "Purchase": the one button on every screen and the shop pages it opens, as plain words without a frame. The links leave
-// the showcase for the store (ShopLayout.astro). Opening: src/scripts/purchase.ts, rolling letters: src/scripts/roll.ts.
+// "Purchase": the one button on every screen and the words it opens, plain, without a frame. The words are empty buttons for
+// now (src/data/shop.ts). Close and the words start on one left line; the longest word ends at the page margin.
+// Opening: src/scripts/purchase.ts, rolling letters: src/scripts/roll.ts.
 import { shop } from '../data/shop';
-import { url } from '../lib/url';
-interface Props { current?: string }
-const { current } = Astro.props;
+const longest = shop.map((p) => p.name).reduce((a, b) => (b.length > a.length ? b : a));
 ---
 <div class="veil" hidden></div>
 <div class="pk">
-  <button type="button" class="lz" data-buy aria-expanded="false" aria-controls="buy">
+  <button type="button" class="lz" data-buy data-longest={longest} aria-expanded="false" aria-controls="buy">
     <span class="wd on">Purchase</span><span class="wd off">Close</span>
   </button>
-  <nav class="sh" id="buy" aria-label="Purchase" hidden>
-    {shop.map((p) => <a class="bx" aria-label={p.name} href={url(p.slug)} aria-current={p.slug === current ? 'page' : undefined} draggable="false"><span class="wd">{p.name}</span></a>)}
-  </nav>
+  <div class="sh" id="buy" role="group" aria-label="Purchase" hidden>
+    {shop.map((p) => <button type="button" class="bx" aria-label={p.name} aria-disabled="true"><span class="wd">{p.name}</span></button>)}
+  </div>
 </div>
