@@ -7,16 +7,17 @@ Two separate interfaces:
 | | Showcase | Store |
 |---|---|---|
 | Job | Who FSE is, what it does | Choose and ask or buy |
-| Pages | `/` (Motorsport story), `/about`, `/social` | `/fse-performance-shop` (Products), `/motorsport` (Motorsport) |
+| Pages | `/` (Products: the McLaren and rotor story), `/motorsport-showcase` (Motorsport, empty), `/social` (empty) | `/fse-performance-shop` (Products), `/motorsport` (Motorsport), `/services` (Service, empty) |
 | Moves by | the track at the bottom | normal scrolling |
 | Code | `AppLayout.astro`, `src/data/app.ts` | `ShopLayout.astro`, `src/data/shop.ts` |
 
 They share only the FSE mark and Purchase (`top.css`, `purchase.ts`). The track never leads to the store. FSE leads back to the showcase.
 
-**Now (owner, 2026-12-23): empty.** Products and Motorsport under Purchase are buttons that do nothing yet, and their two pages are blank. Do not fill them until the owner asks. The first version (service list with e-mail, rotor list) is in commit `3e8d184`.
+- **Motorsport**: three groups (Car, Track support, Driver). Tap rows to pick them; a bar offers a ready e-mail to info@ with the list, or a call. Nothing is sent or stored by the site. Speed Rebel opens its own site.
+- **Products**: FSE rotors first, then the other categories. Everything opens on the live store until the parts store is decided.
+- **Service**: added by the owner on 2026-12-23, empty until they say what goes in.
+- `/about` (draft address only) forwards to the home page. Old links such as `/motorsport#fabrication` still land on the right row.
 
-Close, Products and Motorsport start on one left line; the longest word ends at the page margin.
+**For the owner to check:** the merge of six services into three groups and the short lines are by an agent, from fse-la.com/motorsport and speed-rebel.com. No prices are shown because none are published.
 
-`/services` (draft address only) forwards to `/motorsport`.
-
-**Open:** About and Social are empty. Road-car repair, collision and detailing are in neither interface.
+**Open:** the showcase stops Motorsport and Social, and Service in the store, are empty. Road-car repair, collision and detailing are in neither interface; their old pages still exist at their addresses.
