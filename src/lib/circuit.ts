@@ -41,6 +41,6 @@ const nearest = (pts: Pt[], p: Pt) => pts.reduce((best, q, k) => (dist(q, p) < d
 const raw = resample(outline());
 const s0 = nearest(raw, START);
 export const lap: Pt[] = [...raw.slice(s0), ...raw.slice(0, s0)];
-/** Where each page sits on the lap, in the order of src/data/app.ts: Motorsport on the start line, then Store, Social, Services. */
-export const stopsAt: number[] = [0, nearest(lap, [318, 240]), nearest(lap, [812, 110]), nearest(lap, [992, 262])];
+/** Where each page sits on the lap, in the order of src/data/app.ts: Motorsport on the start line, then About, Social. */
+export const stopsAt: number[] = [0, nearest(lap, [318, 240]), nearest(lap, [812, 110])];
 export const lapPath = `M${lap.map(([x, y]) => `${x} ${y}`).join('L')}Z`;

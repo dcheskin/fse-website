@@ -2,7 +2,7 @@
 
 Status: chosen by the owner on 2026-12-22 out of twelve prototypes ("4 Rolling letters"). Built by an AI agent. References: a menu set in plain semibold words without frames (font: Inter, tight) and "Staggered Text" on rauno.me/craft (the idea, not a copy).
 
-- **Purchase** is a plain word: Inter Tight 600, no box. Its capitals are exactly as tall as "FSE" and stand on the same line, on every screen size (`.pk` in `app.css`, everything follows `--mark`). Products and Services open under it in the same type.
-- **Rolling**: letters leave upwards and new ones come from below, one after another (34 ms apart), turning like a counter, with a soft blur. Purchase ⇄ Close, then Products and Services. Purchase also rolls in once when the page starts. The words can be clicked from the first moment; a second click halfway turns each letter round where it is.
+- **Purchase** is a plain word: Inter Tight 600, no box. Its capitals are exactly as tall as "FSE" and stand on the same line, on every screen size (`.pk` in `app.css`, everything follows `--mark`). Products and Motorsport open under it in the same type.
+- **Rolling**: letters leave upwards and new ones come from below, one after another (34 ms apart), turning like a counter, with a soft blur. Purchase ⇄ Close, then Products and Motorsport. Purchase also rolls in once when the page starts. The words can be clicked from the first moment; a second click halfway turns each letter round where it is.
 - **FSE** has no animation: not on load, not under the pointer, not when pressed. Only its colour still follows the scene behind it.
 - `src/scripts/roll.ts` (about 1 KB) uses the browser's own animations, no library. Reduced motion: the words change without moving.

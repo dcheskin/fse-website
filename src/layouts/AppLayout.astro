@@ -1,14 +1,16 @@
 ---
-// The app: one full-screen page with four stops (Motorsport, Store, Social, Services) and the track at the bottom
-// as navigation. Motorsport carries the scroll story (specs/08-showcase.md); the other stops are still an empty stage.
+// The showcase: one full-screen page with three stops (Motorsport, About, Social) and the track at the bottom
+// as navigation. The store behind Purchase is separate: ShopLayout.astro. Motorsport carries the scroll story (specs/08-showcase.md); the other stops are still an empty stage.
 // Every address renders the same page, opened at its own stop; the script then drives between stops without
 // reloading. How it moves: specs/04-track-app.md.
 import '@fontsource/instrument-sans/400.css';
 import '@fontsource/instrument-sans/500.css';
 import '@fontsource/inter-tight/latin-600.css';
 import '../styles/global.css';
+import '../styles/top.css';
 import '../styles/app.css';
 import Intro from '../components/Intro.astro';
+import Mark from '../components/Mark.astro';
 import Purchase from '../components/Purchase.astro';
 import Showcase from '../components/Showcase.astro';
 import { site, isProduction } from '../config/site';
@@ -90,14 +92,7 @@ const canonical = intro ? new URL(url('/'), Astro.site).href.replace(/\/?$/, '/'
         {stops.map((s, i) => <a class="nm" href={url(s.slug)} data-go={i} draggable="false" aria-current={i === at ? 'page' : undefined}>{s.name}</a>)}
       </nav>
 
-      <a href={url('/')} class="sb" data-logo aria-label={`${site.name} home`} draggable="false">
-        <!-- "FSE" as single thin strokes. It does not move. -->
-        <svg class="sk" viewBox="-4 0 208 96" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="7">
-          <path d="M3.5 92V4" /><path d="M56 7.5H0" /><path d="M7 48H50" />
-          <path d="M121.6 14.4C116 9.5 110 7.2 102.8 7.2C90 7.2 81 15 81 26C81 36 88 40.5 100 45.5" /><path d="M75.2 77.8C81.5 85 89.5 89.7 99.2 89.7C113 89.7 123.9 81 123.9 68C123.9 55 113 50.5 100 45.5" />
-          <path d="M144 7.5H196" /><path d="M196 48H144" /><path d="M144 88.5H196" />
-        </svg>
-      </a>
+      <Mark />
       <Purchase />
     </div>
     <script>
