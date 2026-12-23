@@ -1,9 +1,10 @@
 ---
-// "Purchase": the one button of the app and the two choices it opens, as plain words without a frame. Both drive to a page
-// of the app (data-stop-link, handled in src/scripts/app.ts). Their letters roll over in src/scripts/roll.ts.
-import { stops, stopIndex } from '../data/app';
+// "Purchase": the one button on every screen and the shop pages it opens, as plain words without a frame. The links leave
+// the showcase for the store (ShopLayout.astro). Opening: src/scripts/purchase.ts, rolling letters: src/scripts/roll.ts.
+import { shop } from '../data/shop';
 import { url } from '../lib/url';
-const choices = [{ name: 'Products', stop: stopIndex('store') }, { name: 'Services', stop: stopIndex('services') }];
+interface Props { current?: string }
+const { current } = Astro.props;
 ---
 <div class="veil" hidden></div>
 <div class="pk">
@@ -11,6 +12,6 @@ const choices = [{ name: 'Products', stop: stopIndex('store') }, { name: 'Servic
     <span class="wd on">Purchase</span><span class="wd off">Close</span>
   </button>
   <nav class="sh" id="buy" aria-label="Purchase" hidden>
-    {choices.map((c) => <a class="bx" aria-label={c.name} href={url(stops[c.stop].slug)} data-stop-link={c.stop} draggable="false"><span class="wd">{c.name}</span></a>)}
+    {shop.map((p) => <a class="bx" aria-label={p.name} href={url(p.slug)} aria-current={p.slug === current ? 'page' : undefined} draggable="false"><span class="wd">{p.name}</span></a>)}
   </nav>
 </div>

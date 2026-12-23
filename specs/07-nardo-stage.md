@@ -11,6 +11,8 @@ Status: asked for by the owner on 2026-12-21 (picked grey no. 4, "Nardo", from t
 ## Where the removed work is
 Commit `847b0de` is the last version with dotted pictures (`src/scripts/field.ts`, `src/lib/car.ts`, `src/data/field.ts`) and page texts (`src/data/app.ts`). Branch `feat/color-looks` has the same pages in every colour that was tried. Texts of the motorsport areas and store categories are still in `src/data/motorsport.ts` and `src/data/store.ts`.
 
+> 2026-12-23: replaced by `specs/08-showcase.md` and `specs/10-store.md`. The stops are now Motorsport, About, Social.
+
 ## Next (the owner's direction)
 1. **Showcase**: a full-screen, immersive slide experience moved from the bottom track, quality bar atlasmotion.com. Built, see `specs/08-showcase.md`.
 2. **Shop pages, separate from the showcase**: *Services* = motorsport services; *Products* = parts (rotors, exhausts and so on). Purchase will link to these; until then it opens the empty Store and Services stops.

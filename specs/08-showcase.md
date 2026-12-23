@@ -13,7 +13,7 @@ One number `q` drives everything (`src/scripts/showcase.ts`):
 | 2 … 7 | Six rotor scenes: F1X, Fiber, Air, Mirror, Heat, Direct | near-black, bone lines; Heat glows orange |
 
 - Wheel, trackpad, swipe, up/down keys, Page keys and Space play it. One swipe moves one scene at most. The scroll always settles on a scene.
-- After the last scene the next scroll opens Store. Scrolling back from Store returns to the last scene. Left/right and the menu change pages at any time; tapping Motorsport starts the story again.
+- After the last scene the next scroll opens About. Scrolling back from About returns to the last scene. Left/right and the menu change pages at any time; tapping Motorsport starts the story again.
 - The dot on the menu track rolls forward with the story. While the whole lap is open, the big words step back.
 - Reduced motion: scenes switch without movement. No JavaScript: all texts stand under each other. No WebGL2: the texts and the car stay, the rotor drawing is missing.
 
@@ -35,4 +35,4 @@ Facts come from FSE LA's own posts on fse-la.com. **For the owner to check:**
 `?shot` in the address exposes `window.__story` (`seek(q)`, `at()`, `loaded`) for screenshots and input tests.
 
 ## Next
-Shop pages behind Purchase: Services = motorsport services, Products = parts. See `specs/07-nardo-stage.md`.
+About and Social are still empty. The shop pages behind Purchase are built: `specs/10-store.md`.

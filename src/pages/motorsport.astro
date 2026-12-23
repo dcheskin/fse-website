@@ -1,5 +1,6 @@
 ---
-// Address kept from the live site. Content: src/data/app.ts
-import AppLayout from '../layouts/AppLayout.astro';
+// The store behind Purchase. Address kept from the live site. Content: src/data/shop.ts
+import ShopLayout from '../layouts/ShopLayout.astro';
+import { motorsport } from '../data/shop';
 ---
-<AppLayout stop="motorsport" />
+<ShopLayout page={motorsport} />

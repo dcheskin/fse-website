@@ -3,7 +3,7 @@
 // out to the whole lap. Physics: two springs, one for the position on the lap, one for the zoom.
 import { lap, stopsAt, STEPS, lapPath } from '../lib/circuit';
 import type { showcase as Showcase } from './showcase';
-import { roll } from './roll';
+import { purchase } from './purchase';
 
 const html = document.documentElement;
 const root = document.querySelector<HTMLElement>('[data-app]')!;
@@ -26,7 +26,7 @@ const size = () => { W = root.clientWidth; H = root.clientHeight; phone = W < 70
 const widths = new Map<HTMLElement, number>();
 
 let cur = Number(root.dataset.start);       // page shown now
-let target = cur, pos = cur, vel = 0;       // place on the lap, in pages (0 = Motorsport, 1 = Store…)
+let target = cur, pos = cur, vel = 0;       // place on the lap, in pages (0 = Motorsport, 1 = About…)
 let zoomTo = 0, zoom = 0, zoomVel = 0;      // 0 = piece of track, 1 = whole lap
 let zoomSpring = 150;
 let hover = -1, locked = html.classList.contains('opening');
@@ -153,29 +153,8 @@ function under(x: number, y: number, win: number): [number, number] {
 }
 const pageAt = (k: number) => { let i = 0; while (i < N - 1 && marks[i + 1] <= k) i++; const a = i + (k - marks[i]) / (marks[i + 1] - marks[i]); return a + N * Math.round((target - a) / N); };
 
-// ───────── purchase menu ─────────
-const buy = $<HTMLButtonElement>('[data-buy]'), veil = $('.veil'), sheet = $('.sh');
-const buying = () => buy.getAttribute('aria-expanded') === 'true';
-let closing = 0, words: ReturnType<typeof roll> | undefined;
-function panel(on: boolean) {
-  if (on === buying()) return;
-  clearTimeout(closing);
-  buy.setAttribute('aria-expanded', String(on));
-  veil.classList.toggle('out', !on);
-  sheet.inert = !on;
-  if (on) veil.hidden = sheet.hidden = false;
-  words?.menu(on);
-  if (!on) closing = window.setTimeout(() => { veil.hidden = sheet.hidden = true; }, still ? 0 : words?.out ?? 200);
-}
-buy.addEventListener('click', () => panel(!buying()));
-veil.addEventListener('click', () => panel(false));
-sheet.addEventListener('click', (e) => {
-  const a = (e.target as Element).closest<HTMLElement>('[data-stop-link]');
-  if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-  e.preventDefault();
-  panel(false); buy.focus({ preventScroll: true });
-  go(Number(a.dataset.stopLink));
-});
+// ───────── purchase menu (src/scripts/purchase.ts). Its links leave the showcase for the store. ─────────
+const menu = purchase(root), buying = menu.open;
 
 /** The neighbouring page; scrolling back into Motorsport opens the story at its end. */
 function turn(dir: 1 | -1) { const to = Math.round(target) + dir; fromEnd = dir < 0 && wrap(to) === 0; drive(to); }
@@ -261,8 +240,7 @@ root.addEventListener('wheel', (e) => {
 
 document.addEventListener('keydown', (e) => {
   if (locked) return;
-  if (e.key === 'Escape') { if (buying()) { panel(false); buy.focus(); } return; }
-  if (buying() || e.metaKey || e.ctrlKey || e.altKey || (e.target as Element).closest('input')) return;
+  if (buying() || e.key === 'Escape' || e.metaKey || e.ctrlKey || e.altKey || (e.target as Element).closest('input')) return;
   const step = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, ' ': 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 }[e.key] as 1 | -1 | undefined;
   if (!step || (e.key === ' ' && (e.target as Element).closest('a,button'))) return;
   e.preventDefault();
@@ -283,19 +261,11 @@ window.addEventListener('popstate', () => {
 });
 window.addEventListener('resize', () => { size(); wake(); });
 
-// ───────── Purchase rolls in once the page is up (src/scripts/roll.ts); the logo is simply there ─────────
-async function arrive() {
-  try {
-    if (!still) { await document.fonts.load('600 38px "Inter Tight"', 'Purchase'); words = roll($('.pk')); if (buying()) words.menu(true); else words.greet(); }
-  } catch (err) { console.error('roll failed', err); }
-  root.classList.add('ready');
-}
-
 // ───────── start ─────────
 size();
 if (cur === 0) { tone('light', 'light'); void loadStory(); }
 document.fonts?.ready.then(() => { widths.clear(); wake(); });
-const begin = () => { setTimeout(() => void arrive(), 300); };
+const begin = () => { setTimeout(() => void menu.arrive(), 300); };
 const intro = document.querySelector<HTMLElement>('[data-intro]');
 if (locked && intro) {
   try { sessionStorage.setItem('fse-intro', '1'); } catch { /* private mode: the opening simply plays again */ }
