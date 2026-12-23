@@ -1,6 +1,5 @@
 ---
-// The store behind Purchase: its own simple interface, a page that scrolls, without the track. specs/10-store.md
-import '@fontsource/instrument-sans/400.css';
+// The store behind Purchase: separate from the showcase, without the track. Blank for now. specs/10-store.md
 import '@fontsource/instrument-sans/500.css';
 import '@fontsource/inter-tight/latin-600.css';
 import '../styles/global.css';
@@ -16,7 +15,6 @@ import type { ShopPage } from '../data/shop';
 interface Props { page: ShopPage }
 const { page } = Astro.props;
 const canonical = new URL(url(page.slug), Astro.site).href;
-const picks = page.groups.some((g) => g.items.some((i) => !i.href));
 ---
 <!doctype html>
 <html lang="en">
@@ -44,35 +42,10 @@ const picks = page.groups.some((g) => g.items.some((i) => !i.href));
     </script>
   </head>
   <body class="shop-body">
-    <a href="#main" class="shop-jump">Skip to content</a>
     <div class="shop" data-shop>
-      <header class="bar"><Mark /><Purchase current={page.slug} /></header>
-      <main id="main" tabindex="-1">
-        <h1>{page.name}</h1>
-        <p class="lead">{page.lead}</p>
-        {page.groups.map((g) => (
-          <section class="grp">
-            <h2>{g.name}</h2>
-            <ul>
-              {g.items.map((i) => (
-                <li id={i.id}>
-                  {i.href
-                    ? <a class="row" href={i.href} target="_blank" rel="noopener"><span class="nme">{i.name}</span><span class="txt">{i.text}</span><span class="act" aria-hidden="true">Open</span><span class="sr-only">(new tab)</span></a>
-                    : <label class="row"><input type="checkbox" class="sr-only" value={i.name} data-pick /><span class="nme">{i.name}</span><span class="txt">{i.text}</span><span class="act" aria-hidden="true"><span class="add">Add</span><span class="did">Added</span></span></label>}
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-        <p class="talk"><a href={site.phoneHref}>{site.phone}</a><a href={`mailto:${picks ? site.emailService : site.emailSales}`}>{picks ? site.emailService : site.emailSales}</a></p>
-      </main>
-      {picks && (
-        <div class="list" data-list data-to={site.emailService} hidden>
-          <p aria-live="polite"><b data-count>0</b> picked</p>
-          <a class="call" href={site.phoneHref}>Call</a>
-          <a class="send" data-send href={`mailto:${site.emailService}`}>Email the list</a>
-        </div>
-      )}
+      <Mark />
+      <Purchase />
+      <main><h1 class="sr-only">{page.name}</h1></main>
     </div>
     <script>
       import '../scripts/shop.ts';

@@ -13,10 +13,10 @@ Two separate interfaces:
 
 They share only the FSE mark and Purchase (`top.css`, `purchase.ts`). The track never leads to the store. FSE leads back to the showcase.
 
-- **Motorsport**: three groups (Car, Track support, Driver). Tap rows to pick them; a bar offers a ready e-mail to info@ with the list, or a call. Nothing is sent or stored by the site. Speed Rebel opens its own site.
-- **Products**: FSE rotors first, then the other categories. Everything opens on the live store until the parts store is decided.
-- `/services` (draft address only) forwards to `/motorsport`. Old links such as `/motorsport#fabrication` still land on the right row.
+**Now (owner, 2026-12-23): empty.** Products and Motorsport under Purchase are buttons that do nothing yet, and their two pages are blank. Do not fill them until the owner asks. The first version (service list with e-mail, rotor list) is in commit `3e8d184`.
 
-**For the owner to check:** the merge of six services into three groups and the short lines are by an agent, from fse-la.com/motorsport and speed-rebel.com. No prices are shown because none are published.
+Close, Products and Motorsport start on one left line; the longest word ends at the page margin.
 
-**Open:** About and Social are empty. Road-car repair, collision and detailing are in neither interface; their old pages still exist at their addresses.
+`/services` (draft address only) forwards to `/motorsport`.
+
+**Open:** About and Social are empty. Road-car repair, collision and detailing are in neither interface.
