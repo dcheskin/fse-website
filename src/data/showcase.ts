@@ -1,4 +1,4 @@
-// The scroll story on Motorsport (the home page): sky → the car drives onto the track → its front wheel → the rotor in
+// The scroll story on Products (the home page): sky → the car drives onto the track → its front wheel → the rotor in
 // six scenes. Facts come from FSE LA's own posts on fse-la.com; the headline words are drafted by an agent (specs/08-showcase.md).
 export const opening = { title: 'Track preparation, race support and FSE‑developed parts.', hint: 'Scroll' };
 export const section = 'FSE Rotors';

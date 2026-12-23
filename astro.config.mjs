@@ -15,8 +15,8 @@ export default defineConfig({
   // Match Wix URL style exactly: /contact-us (no trailing slash) — keeps SEO URLs identical.
   trailingSlash: 'never',
   build: { format: 'file' },
-  // Draft address that never existed on the live site; its place is taken by the store.
-  redirects: { '/services': `${SITE_BASE.replace(/\/$/, '')}/motorsport` },
+  // Draft address that never existed on the live site; its place in the track menu is taken by Motorsport.
+  redirects: { '/about': `${SITE_BASE.replace(/\/$/, '')}/` },
   integrations: [sitemap()],
   vite: {
     plugins: [tailwindcss()],

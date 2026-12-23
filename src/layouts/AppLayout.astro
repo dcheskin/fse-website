@@ -1,6 +1,6 @@
 ---
-// The showcase: one full-screen page with three stops (Motorsport, About, Social) and the track at the bottom
-// as navigation. The store behind Purchase is separate: ShopLayout.astro. Motorsport carries the scroll story (specs/08-showcase.md); the other stops are still an empty stage.
+// The showcase: one full-screen page with three stops (Products, Motorsport, Social) and the track at the bottom
+// as navigation. The store behind Purchase is separate: ShopLayout.astro. Products carries the scroll story (specs/08-showcase.md); the other stops are still an empty stage.
 // Every address renders the same page, opened at its own stop; the script then drives between stops without
 // reloading. How it moves: specs/04-track-app.md.
 import '@fontsource/instrument-sans/400.css';
@@ -74,7 +74,7 @@ const canonical = intro ? new URL(url('/'), Astro.site).href.replace(/\/?$/, '/'
       <main id="main" tabindex="-1">
         {stops.map((s, i) => {
           const H = i === at ? 'h1' : 'h2';
-          return <section class="view" id={s.id} data-stop={i} data-title={s.docTitle} data-href={url(s.slug)} hidden={i !== at}><H class="sr-only">{s.name}</H>{s.id === 'motorsport' && <Showcase />}</section>;
+          return <section class="view" id={s.id} data-stop={i} data-title={s.docTitle} data-href={url(s.slug)} hidden={i !== at}><H class="sr-only">{s.name}</H>{s.id === 'products' && <Showcase />}</section>;
         })}
       </main>
 

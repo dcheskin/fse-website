@@ -26,14 +26,14 @@ const size = () => { W = root.clientWidth; H = root.clientHeight; phone = W < 70
 const widths = new Map<HTMLElement, number>();
 
 let cur = Number(root.dataset.start);       // page shown now
-let target = cur, pos = cur, vel = 0;       // place on the lap, in pages (0 = Motorsport, 1 = About…)
+let target = cur, pos = cur, vel = 0;       // place on the lap, in pages (0 = Products, 1 = Motorsport…)
 let zoomTo = 0, zoom = 0, zoomVel = 0;      // 0 = piece of track, 1 = whole lap
 let zoomSpring = 150;
 let hover = -1, locked = html.classList.contains('opening');
 let camX: number | undefined, camY = 0;
 const grow = dots.map(() => 0);
 
-// ───────── the scroll story on Motorsport (src/scripts/showcase.ts, loaded on its own) ─────────
+// ───────── the scroll story on Products (src/scripts/showcase.ts, loaded on its own) ─────────
 let story: ReturnType<typeof Showcase> | undefined, fromEnd = false, settled = 0;
 const tone = (top: string, low: string) => { root.dataset.top = top; root.dataset.low = low; };
 /** Scroll by `delta` px inside the story. False = nothing left in that direction, so the page may change. */
@@ -42,7 +42,7 @@ function tell(delta: number): boolean {
   if (!story.done(delta)) { story.push(delta); settled = performance.now(); return true; }
   return delta < 0 || performance.now() - settled < 700;      // the push that reached the end does not also change the page; there is nothing before the start
 }
-let asked: Promise<unknown> | undefined;                       // fetched the first time Motorsport is on screen
+let asked: Promise<unknown> | undefined;                       // fetched the first time Products is on screen
 const loadStory = () => (asked ??= import('./showcase').then(({ showcase }) => {
   story = showcase($('[data-showcase]'), still, {
     tone,
@@ -156,7 +156,7 @@ const pageAt = (k: number) => { let i = 0; while (i < N - 1 && marks[i + 1] <= k
 // ───────── purchase menu (src/scripts/purchase.ts). Its links leave the showcase for the store. ─────────
 const menu = purchase(root), buying = menu.open;
 
-/** The neighbouring page; scrolling back into Motorsport opens the story at its end. */
+/** The neighbouring page; scrolling back into Products opens the story at its end. */
 function turn(dir: 1 | -1) { const to = Math.round(target) + dir; fromEnd = dir < 0 && wrap(to) === 0; drive(to); }
 
 // ───────── input ─────────

@@ -1,4 +1,4 @@
-/* The showcase (Motorsport, About, Social): the stage and the track at the bottom. The logo and Purchase are in top.css.
+/* The showcase (Products, Motorsport, Social): the stage and the track at the bottom. The logo and Purchase are in top.css.
    Colours come from global.css. Everything under ".js" is the moving version; without it the names are plain links. */
 .app-body { --ez: cubic-bezier(0.35, 0, 0, 1); margin: 0; font-family: "Instrument Sans", system-ui, sans-serif; font-size: 1rem; line-height: 1.5; color: var(--color-paper); background: radial-gradient(ellipse 70% 62% at 50% 36%, var(--color-glow), transparent) var(--color-ink); }
 .app-jump { position: fixed; z-index: 90; top: 12px; left: 12px; padding: 12px 18px; border-radius: 2px; background: var(--color-paper); color: var(--color-on); transform: translateY(-80px); }
@@ -26,7 +26,7 @@
 .js .nm { position: absolute; left: 0; bottom: 0; color: var(--color-paper); padding: 0 10px; font-size: 0.96875rem; will-change: transform; }
 
 
-/* ── The scroll story on Motorsport (specs/08-showcase.md). Moved by src/scripts/showcase.ts ── */
+/* ── The scroll story on Products (specs/08-showcase.md). Moved by src/scripts/showcase.ts ── */
 .app[data-top="light"] :is(.sb, .pk, .veil), .app[data-low="light"] :is(.mw, .nv) { --color-paper: var(--color-bone); --color-ink: var(--color-night); --color-on: var(--color-night); }
 .sb, .pk, .nm, .mv path, .mv circle { transition: color 0.5s, stroke 0.5s, fill 0.5s; }
 .sc { padding: 96px 24px 24px; color: var(--color-bone); background: var(--color-night); font-weight: 500; }
