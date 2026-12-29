@@ -3,6 +3,11 @@
 .app, .shop { --mark: 30px; --side: 32px; --top: 29px; }
 .sb { position: absolute; z-index: 30; left: var(--side); top: var(--top); width: calc(var(--mark) * 208 / 96); height: var(--mark); color: var(--color-paper); }
 .sk { display: block; width: 100%; height: 100%; overflow: visible; }
+/* "FSE" draws itself on every load; during the opening it waits and draws when the app appears. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.opening) .sk path { animation: s-draw 0.8s cubic-bezier(0.65, 0, 0.35, 1) calc(300ms + var(--d, 0) * 70ms) backwards; }
+}
+@keyframes s-draw { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
 
 /* ── Purchase: words without a frame ── */
 /* Capitals exactly as tall as "FSE" and on the same line: 0.727 = height of a capital in Inter, 0.1365 = the space above it. */
